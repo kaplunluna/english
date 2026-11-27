@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13a3ad">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="English ✈︎">
+<title>Irina’s English</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, chill, personal — a daughter's gift; Duolingo-like rhythm without the noise
+   IDEA: a travel passport + a lagoon map; every lesson is a stop on the way to Türkiye
+   PICTURE: winding path of shells across a turquoise lagoon, week islands, passport stamps
+   COLOUR and TYPE: lagoon turquoise #13a3ad, sand #f6efe2, deep sea #0b3a44, coral #ff8a65; Unbounded + Manrope
+   LAYOUT: one phone column (max 480px), sticky top stats, bottom tab bar, full-screen lesson player */
+:root{color-scheme:light;--sea:#13a3ad;--sea2:#46d3cb;--lagoon:#a6ece0;--sand:#f6efe2;--sand2:#efe3cc;--deep:#0b3a44;--ink:#0b3a44;--mute:#5b7c83;--coral:#ff8a65;--coral2:#fff0ea;--ok:#1fa67a;--okbg:#e3f7ee;--bad:#e8664a;--badbg:#fdebe6;--card:#ffffff;--line:#d9ecea}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--sand);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--sea)}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.12;margin:0;text-wrap:balance}
+#app{max-width:480px;margin:0 auto;min-height:100%;position:relative;background:linear-gradient(180deg,#bfeef0 0,#dff6f1 240px,var(--sand) 520px)}
+.ipa{font-family:"Noto Sans","Segoe UI",Arial,sans-serif}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(223,246,241,.92);backdrop-filter:blur(10px)}
+.pill{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px;box-shadow:0 2px 0 rgba(11,58,68,.08)}
+.pill.flame b{color:var(--coral)}
+.top .sp{flex:1}
+.goal{width:34px;height:34px}
+/* home */
+.hello{padding:14px 20px 4px}
+.hello .hand{font-family:Caveat,"Snell Roundhand","Segoe Script",cursive;font-size:28px;color:#0b5c66;line-height:1}
+.hello h1{font-size:26px;margin-top:4px}
+.week{margin:18px 14px 6px;border-radius:24px;padding:16px 18px;background:var(--deep);color:#fff;display:flex;gap:14px;align-items:center;position:relative;overflow:hidden}
+.week.w2{background:#0e6f7a}.week.w3{background:#16808a}.week.w4{background:#0f5a73}
+.week .em{font-size:34px;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.week h2{font-size:17px}
+.week p{margin:2px 0 0;font-size:14px;opacity:.82}
+.week .prog{margin-top:8px;height:6px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
+.week .prog i{display:block;height:100%;background:var(--sea2);border-radius:9px}
+.week .stampmini{position:absolute;right:-6px;top:-6px;transform:rotate(14deg);border:3px solid var(--coral);color:var(--coral);border-radius:50%;width:64px;height:64px;display:grid;place-items:center;font:700 13px Unbounded;background:rgba(255,255,255,.95)}
+.path{position:relative;padding:44px 0 6px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.node{position:relative;width:76px;height:72px;border:0;border-radius:50%;background:#fff;box-shadow:0 7px 0 #c9e4e2;display:grid;place-items:center;font-size:30px;transition:transform .15s}
+.node:active{transform:translateY(4px);box-shadow:0 3px 0 #c9e4e2}
+.node.done{background:var(--sea);box-shadow:0 7px 0 #0c7d86;color:#fff}
+.node.cur{background:var(--coral);box-shadow:0 7px 0 #d9694a}
+.node.boss{border-radius:26px}
+.node.lock{background:#e7eeec;box-shadow:0 7px 0 #cfdad7;filter:grayscale(1);opacity:.75}
+.node .stars{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;color:var(--mute);font-weight:800}
+.node .lbl{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);width:150px;text-align:left;font-size:13px;font-weight:700;color:var(--ink);line-height:1.25}
+.node.right .lbl{left:auto;right:calc(100% + 12px);text-align:right}
+.bubble{position:absolute;top:-38px;left:50%;transform:translateX(-50%);background:#fff;color:var(--coral);font:700 13px Unbounded;padding:6px 12px;border-radius:12px;white-space:nowrap;box-shadow:0 3px 0 rgba(11,58,68,.1);animation:bob 1.6s ease-in-out infinite}
+.bubble:after{content:"";position:absolute;bottom:-6px;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+@keyframes bob{50%{transform:translate(-50%,-4px)}}
+.more{margin:22px 16px 110px;padding:18px;border-radius:24px;background:#fff;display:flex;gap:14px;align-items:center;border:2px dashed var(--line)}
+.more h3{font-size:16px}.more p{margin:2px 0 0;color:var(--mute);font-size:14px}
+/* tabs */
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+.tabs button{flex:1;border:0;background:none;padding:6px 0;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--mute)}
+.tabs button span{font-size:22px;line-height:1}
+.tabs button.on{color:var(--sea);background:#e6f6f5}
+/* generic */
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px 18px;font-weight:800;font-size:17px;background:var(--sea);color:#fff;box-shadow:0 5px 0 #0c7d86;min-height:52px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0c7d86}
+.btn.coral{background:var(--coral);box-shadow:0 5px 0 #d9694a}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn[disabled]{background:#dfe9e7;color:#93aaa8;box-shadow:0 5px 0 #cbd9d6}
+.btn.ok{background:var(--ok);box-shadow:0 5px 0 #157a59}
+.btn.bad{background:var(--bad);box-shadow:0 5px 0 #b94a33}
+.page{padding:8px 16px 120px}
+.card{background:#fff;border-radius:22px;padding:18px;box-shadow:0 3px 0 rgba(11,58,68,.07)}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+textarea,input[type=text]{width:100%;font:16px Manrope,sans-serif;padding:14px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--sea)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+/* lesson player */
+.player{position:fixed;inset:0;z-index:20;background:var(--sand);display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+.ptop{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 8px}
+.x{border:0;background:none;font-size:26px;width:44px;height:44px;border-radius:12px;color:var(--mute)}
+.bar{flex:1;height:14px;border-radius:9px;background:#e3e9e4;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sea2),var(--sea));border-radius:9px;transition:width .35s}
+.pbody{flex:1;overflow-y:auto;padding:8px 18px 18px}
+.pfoot{padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:var(--sand);border-top:2px solid transparent}
+.pfoot.ok{background:var(--okbg)}.pfoot.bad{background:var(--badbg)}
+.fb{margin-bottom:12px}
+.fb b{font-family:Unbounded;font-size:17px;display:block;margin-bottom:4px}
+.pfoot.ok .fb b{color:var(--ok)}.pfoot.bad .fb b{color:var(--bad)}
+.fb p{margin:2px 0;font-size:15px}
+.kind{font-size:13px;font-weight:800;color:var(--sea);margin:6px 0 6px}
+.q{font-size:20px;font-weight:800;line-height:1.3;margin:0 0 16px}
+.blank{display:inline-block;min-width:70px;border-bottom:3px solid var(--sea);color:var(--sea);text-align:center;padding:0 4px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px 16px;text-align:left;font-size:17px;font-weight:600;box-shadow:0 4px 0 var(--line);min-height:52px}
+.opt.sel{border-color:var(--sea);background:#e6f6f5;box-shadow:0 4px 0 #9fd8d6}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.chat{display:flex;gap:10px;align-items:flex-end;margin:4px 0 18px}
+.ava{width:44px;height:44px;border-radius:50%;background:var(--sea2);display:grid;place-items:center;font-size:22px;flex:none}
+.say{background:#fff;border-radius:18px 18px 18px 4px;padding:12px 14px;font-size:17px;font-weight:600;box-shadow:0 3px 0 rgba(11,58,68,.07)}
+.say small{display:block;font-size:12px;color:var(--mute);font-weight:700;margin-bottom:2px}
+.ru{font-size:19px;font-weight:700;background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:14px;box-shadow:0 3px 0 rgba(11,58,68,.07)}
+.answer{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 12px;margin-bottom:16px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 13px;font-size:17px;font-weight:700;box-shadow:0 3px 0 var(--line);min-height:44px}
+.tile.ghost{visibility:hidden}
+.intro-card{background:#fff8d6;border-radius:6px 22px 6px 22px;padding:16px 18px;margin-bottom:12px;box-shadow:0 4px 0 rgba(11,58,68,.08);transform:rotate(-.6deg)}
+.intro-card:nth-child(2n){background:#e3f7f3;transform:rotate(.7deg)}
+.intro-card:nth-child(3n){background:#ffe9e0}
+.intro-card .en{font-size:19px;font-weight:800}
+.intro-card .r{font-size:16px;margin-top:2px}
+.intro-card .n{font-size:13px;color:var(--mute);margin-top:6px}
+.tip{background:#fff;border-radius:22px;padding:18px 18px 8px;font-size:16px}
+.tip .ex{background:#e6f6f5;border-radius:14px;padding:12px 14px;font-weight:700;line-height:1.7}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.match .col{display:flex;flex-direction:column;gap:10px}
+.m{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 10px;font-size:15px;font-weight:700;min-height:58px;box-shadow:0 3px 0 var(--line)}
+.m.sel{border-color:var(--sea);background:#e6f6f5}
+.m.done{opacity:.35;border-color:var(--ok);background:var(--okbg)}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.sortcur{text-align:center;margin:8px 0 18px}
+.sortcur .tile{font-size:19px;padding:14px 18px;background:#fff8d6}
+.boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.box{border:2px dashed var(--sea);border-radius:18px;background:#fff;padding:12px;min-height:120px;text-align:center}
+.box h4{margin:0 0 8px;font-size:15px}
+.box .chip{display:block;font-size:13px;background:var(--okbg);border-radius:10px;padding:4px 8px;margin:4px 0;font-weight:700}
+.tv{background:#3b2f2a;border-radius:28px;padding:14px 14px 40px;position:relative;box-shadow:0 8px 0 #2a211d}
+.tv .scr{border-radius:18px;overflow:hidden;background:#0b3a44;aspect-ratio:16/9;display:grid;place-items:center;position:relative}
+.tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tv .knobs{position:absolute;bottom:12px;right:20px;display:flex;gap:10px}
+.tv .knobs i{width:16px;height:16px;border-radius:50%;background:#c8924f}
+.tv .brand{position:absolute;bottom:12px;left:22px;color:#e7c79a;font:700 11px Unbounded;letter-spacing:.04em}
+.play{border:0;background:var(--coral);color:#fff;border-radius:999px;padding:14px 20px;font-weight:800;font-size:16px;box-shadow:0 4px 0 #d9694a}
+.caps{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 2px 6px}
+.cap{flex:0 0 78%;scroll-snap-align:start;background:#fff;border-radius:16px;padding:12px 14px;font-size:15px;font-weight:600;border:0;text-align:left;min-height:64px}
+.cap.blur span{filter:blur(5px)}
+.speak{background:#fff;border-radius:22px;padding:18px}
+.helps{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.helps div{background:#fff8d6;border-radius:12px;padding:10px 12px;font-weight:700}
+.model{background:#e6f6f5;border-radius:16px;padding:12px 14px;margin-top:12px}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.game{border:0;border-radius:20px;padding:14px;background:#fff;text-align:left;box-shadow:0 4px 0 var(--line);min-height:104px;display:flex;flex-direction:column;gap:2px}
+.game span{font-size:28px}.game b{font-size:15px}.game small{color:var(--mute);font-size:12px}
+.game:nth-child(1){background:#fff8d6}.game:nth-child(2){background:#ffe9e0}.game:nth-child(3){background:#e3f7f3}.game:nth-child(4){background:#e8eefc}
+.game[disabled]{opacity:.45}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px 0}
+.chipb{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;white-space:nowrap;min-height:40px}
+.chipb.on{border-color:var(--sea);background:#e6f6f5;color:var(--sea)}
+.word .lv{font-size:11px;letter-spacing:1px;color:var(--sea);flex:none}
+.flash{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;min-height:300px;border:0;border-radius:28px;background:#fff8d6;box-shadow:0 8px 0 rgba(11,58,68,.1);padding:24px;margin:10px 0 16px;text-align:center}
+.flash .fl-f{font:700 24px Unbounded,Manrope,sans-serif;line-height:1.25}.flash .fl-f.dim{font-size:17px;opacity:.55}
+.flash .fl-b{font-size:22px;font-weight:800;color:var(--sea)}.flash .fl-b small{display:block;font-size:14px;color:var(--mute);font-weight:600;margin-top:8px}
+.flash em{font-size:13px;color:var(--mute)}
+.timer{font:700 18px Unbounded;color:var(--coral);min-width:34px;text-align:right}
+.bz-score{text-align:center;margin:6px 0 10px}.bz-score b{font:700 40px Unbounded;display:block}.bz-score span{color:var(--coral);font-weight:800;min-height:22px;display:block}
+.bz{background:#fff;border-radius:28px;padding:28px 20px;text-align:center;box-shadow:0 6px 0 rgba(11,58,68,.08);transition:background .15s}
+.bz-en{font:700 22px Unbounded,Manrope,sans-serif;line-height:1.25}.bz-eq{color:var(--mute);margin:10px 0;font-weight:800}.bz-ru{font-size:20px;font-weight:700}
+.bz.flash-ok{background:var(--okbg)}.bz.flash-bad{background:var(--badbg)}
+.bigbtn{min-height:68px;font-size:19px}
+/* end + modal */
+.center{text-align:center}
+.big{font-size:64px;line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.stat{background:#fff;border-radius:18px;padding:12px 8px;text-align:center}
+.stat b{display:block;font:700 22px Unbounded}
+.stat span{font-size:12px;color:var(--mute);font-weight:700}
+.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.rate button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 4px;font-size:12px;font-weight:700;min-height:64px}
+.rate button span{display:block;font-size:26px}
+.rate button.on{border-color:var(--coral);background:var(--coral2)}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(11,58,68,.45);display:grid;place-items:end center}
+.sheet{background:var(--sand);width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sheet h3{font-size:19px;margin-bottom:8px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+/* passport */
+.passport{background:linear-gradient(160deg,#0b3a44,#0e6f7a);color:#fff;border-radius:26px;padding:22px 20px;position:relative;overflow:hidden}
+.passport .t{font:700 12px Unbounded;opacity:.7;letter-spacing:.08em}
+.passport h2{font-size:26px;margin:6px 0 2px}
+.passport .crest{position:absolute;right:18px;top:18px;width:62px;height:62px;border:2px solid rgba(255,255,255,.4);border-radius:50%;display:grid;place-items:center;font-size:28px}
+.stamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.stamp{aspect-ratio:1;border-radius:22px;background:#fff;display:grid;place-items:center;text-align:center;padding:10px}
+.stamp .s{width:88%;aspect-ratio:1;border-radius:50%;border:4px solid var(--coral);color:var(--coral);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg)}
+.stamp:nth-child(2) .s{border-color:var(--sea);color:var(--sea);transform:rotate(9deg)}
+.stamp:nth-child(3) .s{border-color:#8a5a33;color:#8a5a33;transform:rotate(-5deg)}
+.stamp:nth-child(4) .s{border-color:#0f5a73;color:#0f5a73;transform:rotate(14deg)}
+.stamp .s b{font:700 22px Unbounded}
+.stamp .s span{font-size:11px;font-weight:800}
+.stamp.empty .s{border-style:dashed;border-color:#cfdad7!important;color:#a8bbb8!important}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:14px 16px;border:0;text-align:left;width:100%;min-height:56px}
+.item span{font-size:22px}
+.item div{flex:1}
+.item small{display:block;color:var(--mute);font-size:13px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;z-index:60;max-width:90%;text-align:center}
+.steps{counter-reset:s;list-style:none;padding:0;margin:12px 0}
+.steps li{counter-increment:s;background:#fff;border-radius:16px;padding:12px 14px 12px 52px;margin-bottom:10px;position:relative}
+.steps li:before{content:counter(s);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--sea);color:#fff;font-weight:800;display:grid;place-items:center}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-20px;font-size:22px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ===== Course content: Month 1 — «Рейс в Турцию» =====
+// Helpers keep the content compact. First option in o[] is always the correct one (shuffled at runtime).
+const I=(title,cards)=>({t:'intro',title,cards});
+const T=(title,html)=>({t:'tip',title,html});
+const M=(q,o,ex,x={})=>Object.assign({t:'mc',q,o,ex},x);
+const B=(ru,a,extra=[],alt=[],ex='')=>({t:'build',ru,a,extra,alt,ex});
+const Y=(q,a,ex='')=>({t:'type',q,a,ex});
+const P=(q,pairs)=>({t:'match',q,pairs});
+const S=(q,boxes,items)=>({t:'sort',q,boxes,items});
+const O=(q,items)=>({t:'order',q,items});
+const V=(v,s,e,title,task,lines)=>({t:'video',v,s,e,title,task,lines});
+const K=(title,prompt,help)=>({t:'speak',title,prompt,help});
+const W=(q,model='')=>({t:'write',q,model});
+const C=(who,say)=>({who,say}); // chat context
+const VID=(x={})=>Object.assign({vid:true},x);
+
+const VIDEOS={
+  amu9lrGeeok:{title:'First Hour in Istanbul: Everything You MUST Do After Landing!',ch:'Bery Istanbul Tips'},
+  lmuNVyanpMg:{title:'I Tested Turkey’s Most Luxurious All-Inclusive Hotel… For Less',ch:'Holiday Expert'},
+  'AZ6iDIUdj-U':{title:'What you need to know about PHARMACIES in THAILAND',ch:'Cal'},
+  VyYaU9gr_YU:{title:'We Tried a TURKISH BATH HOUSE! (full experience)',ch:'Wyatt and Reyka'}
+};
+
+const COURSE={month:'Ноябрь–декабрь 2026',title:'Рейс в Турцию',weeks:[
+// ───────────────────────── WEEK 1
+{id:'w1',title:'Аэропорт и полёт',sub:'Регистрация, посадка, самолёт, такси',emoji:'✈️',stamp:'IST',stampName:'Istanbul Airport',lessons:[
+{id:'w1l1',title:'Регистрация на рейс',emoji:'🧳',items:[
+ I('Новые фразы: стойка регистрации',[
+  ['I’d like a window seat, please.','Я бы хотела место у окна.','I’d like = I would like — вежливое «хочу»'],
+  ['Can I take this as hand luggage?','Можно взять это как ручную кладь?','hand luggage (брит.) = carry-on (амер.)'],
+  ['How many bags can I check in?','Сколько сумок можно сдать в багаж?','check in a bag — сдать сумку в багаж'],
+  ['Here’s my passport.','Вот мой паспорт.','']]),
+ T('I want → I’d like','<p>«I want…» по-английски звучит резковато, как у ребёнка. Взрослые говорят:</p><p class="ex">I’d like a coffee.<br>Can I have…?<br>Could I have…? <i>(ещё вежливее)</i></p><p>Без <b>’d</b> получится совсем другое: <b>I like</b> = «мне нравится».</p>'),
+ M('Ты хочешь место у прохода (aisle). Как сказать вежливо?',['I’d like an aisle seat, please.','I like an aisle seat, please.','I want aisle seat.','Give me aisle seat.'],'I’d like = I would like. Без ’d получится «мне нравится место у прохода».'),
+ P('Соедини пары',[['window seat','место у окна'],['aisle seat','место у прохода'],['hand luggage','ручная кладь'],['boarding pass','посадочный талон']]),
+ B('Можно взять это как ручную кладь?','Can I take this as hand luggage?',['luggages','for']),
+ M('Что ответить?',['To Antalya.','In Antalya.','Antalya flying.','At Antalya.'],'Куда? → to. To Antalya, to Istanbul.',{chat:C('Check-in agent','Good morning! Where are you flying today?')}),
+ M('Что ответить?',['Yes, two bags, please.','Yes, two baggages.','Yes, I am checking.','Yes, I checked.'],'luggage и baggage — неисчисляемые, «two baggages» нельзя. Считаем сумки: two bags, two suitcases.',{chat:C('Check-in agent','Are you checking in any bags?')}),
+ Y('Переведи: «Вот мой паспорт.»',['Here’s my passport.','Here is my passport.']),
+ M('Is it possible ___ sit together? My husband is with me.',['to','for','that','with'],'Is it possible to… — можно ли…'),
+ M('Что это значит?',['Сумка тяжелее нормы на 2 кг','Можно взять ещё 2 кг','Сумка весит 2 кг','Можно взять 2 сумки'],'over the limit — сверх нормы.',{chat:C('Check-in agent','Your bag is two kilos over the limit.')}),
+ B('Мы бы хотели сидеть вместе.','We’d like to sit together.',['sitting','with'],['We would like to sit together.']),
+ M('Женя на регистрации говорит: «One more beer, please» 🍺. Что ему на самом деле стоило сказать, чтобы сесть рядом с тобой?',['Could we sit together, please?','One more seat, please.','Beer seat, please.','Two beer, please.'],'Could we…? — очень вежливая просьба за двоих.')
+]},
+{id:'w1l2',title:'Досмотр и выход на посадку',emoji:'🛂',items:[
+ I('Новые фразы: досмотр и гейт',[
+  ['Do I need to take my laptop out?','Мне нужно доставать ноутбук?','take out — достать'],
+  ['Which gate is it?','Какой выход на посадку?','gate — выход на посадку'],
+  ['Is the flight delayed?','Рейс задерживается?','delayed — задержан'],
+  ['Boarding starts at six thirty.','Посадка начинается в 6:30.','boarding — посадка в самолёт']]),
+ T('Время и расписание','<p>Время говорят двумя способами:</p><p class="ex">6:30 — six thirty / half past six<br>6:15 — six fifteen / a quarter past six<br>6:45 — six forty-five / a quarter to seven</p><p>Про расписание — простое настоящее (present simple): <b>The flight leaves at 7.</b> <b>Boarding starts at 6:30.</b></p>'),
+ M('18:45 — как скажут в аэропорту?',['six forty-five / a quarter to seven','six and forty-five','a quarter past six','half past six'],'a quarter to seven — «без четверти семь».'),
+ P('Соедини пары',[['liquids','жидкости'],['delayed','задержан'],['cancelled','отменён'],['gate','выход на посадку']]),
+ M('Что ответить?',['Just a small bottle of water.','Yes, I have a liquid.','No, I don’t drink.','A little liquids.'],'Just… — «только…». Звучит естественно.',{chat:C('Security officer','Any liquids in your bag?')}),
+ B('Во сколько начинается посадка?','What time does boarding start?',['starts','is']),
+ M('The flight ___ at 7:20.',['leaves','leave','is leave','leaving'],'He / she / it / the flight + s: The flight leaves.'),
+ M('На табло: «TK421 Antalya — GATE CHANGED → B12». Что случилось?',['Поменялся выход, теперь B12','Рейс отменён','Посадка закончилась','Рейс задерживается на 12 минут'],'gate changed — выход изменён.'),
+ Y('Спроси: «Рейс задерживается?»',['Is the flight delayed?','Is my flight delayed?','Is our flight delayed?']),
+ M('Объявление: «This is the final call for passengers on flight TK421 to Antalya.» Что это?',['Последнее приглашение на посадку','Начало посадки','Рейс прилетел','Звонок пассажирам'],'final call — последний вызов. Беги! 🏃‍♀️'),
+ B('Я бы хотела место у прохода.','I’d like an aisle seat, please.',['want','the'],['I’d like an aisle seat.','I would like an aisle seat, please.','I would like an aisle seat.']),
+ S('Что делаешь ДО досмотра, а что ПОСЛЕ?',['До досмотра','После досмотра'],[['drop off your bags',0],['check in',0],['show your passport',0],['find your gate',1],['go to duty free',1],['board the plane',1]]),
+ M('Женя спрашивает у охраны: «Beer liquid?» 😅 Как спросить правильно?',['Can I take this bottle through security?','Can I drink this bottle in security?','Is beer liquid?','Bottle can?'],'take something through security — пронести через досмотр.')
+]},
+{id:'w1l3',title:'На борту',emoji:'💺',items:[
+ I('Новые фразы: в самолёте',[
+  ['Could I have some water, please?','Можно мне воды?','some + water, tea, coffee'],
+  ['Excuse me, I think you’re in my seat.','Извините, кажется, вы на моём месте.','in my seat, не on my place'],
+  ['Could I get past, please?','Можно пройти? (к своему месту)','get past — пройти мимо'],
+  ['Could I have another one, please?','Можно ещё одну?','another = ещё один такой же']]),
+ T('Женя учит английский 🍺','<p>«One more beer» — понятно, но звучит как команда. Вежливо так:</p><p class="ex">Could I have <b>another</b> beer, please?<br>Could I have <b>some more</b> water?</p><p><b>another</b> — ещё одну штуку (another coffee, another blanket)<br><b>some (more)</b> — с тем, что не считается (water, tea, ice)</p>'),
+ M('Could I have ___ tea, please?',['some','a','another','many'],'tea не считается штуками → some tea.'),
+ M('This coffee is great. Could I have ___ one?',['another','other','some','more'],'another one — ещё одну такую же.'),
+ M('Что ответить?',['Pasta, please.','I want pasta.','Pasta is good.','Yes, please.'],'«Yes, please» не отвечает на выбор 😄 Просто назови: Pasta, please.',{chat:C('Flight attendant','Chicken or pasta?')}),
+ M('Что ответить?',['An orange juice, please.','Yes, I would like drink.','I’d like drinking juice.','Juice is liked.'],'Можно просто: An orange juice, please. Или: Could I have an orange juice?',{chat:C('Flight attendant','Would you like something to drink?')}),
+ B('Извините, кажется, вы на моём месте.','Excuse me, I think you’re in my seat.',['on','place'],['Excuse me, I think you are in my seat.'],'По-английски сидят IN a seat, а place тут не подходит.'),
+ P('Соедини пары',[['blanket','плед'],['pillow','подушка'],['headphones','наушники'],['seatbelt','ремень безопасности']]),
+ M('«Пристегните ремни» на борту — это…',['Please fasten your seatbelts.','Please close your belts.','Please tie your belts.','Please lock your belts.'],'fasten — пристегнуть.'),
+ Y('Женя хочет ещё пива. Напиши за него вежливо: «Можно мне ещё одно пиво, пожалуйста?»',['Could I have another beer, please?','Can I have another beer, please?','Could I have one more beer, please?','Can I have one more beer, please?','Could I have another beer?','Can I have another beer?']),
+ M('Как сказать «Посадка начинается в 6:30»?',['Boarding starts at six thirty.','Boarding start in six thirty.','Landing starts at six thirty.','Boarding is start at half six.'],'Повторяем прошлый урок: boarding starts at…'),
+ B('Сколько сумок можно сдать в багаж?','How many bags can I check in?',['much','luggages']),
+ M('Пилот: «We are now beginning our descent.» Что происходит?',['Самолёт начинает снижение','Начинается посадка пассажиров','Самолёт взлетает','Начинается продажа товаров'],'descent — снижение. Скоро Анталья! 🌴')
+]},
+{id:'w1l4',title:'Видео: аэропорт Стамбула',emoji:'📺',items:[
+ I('Слова для видео',[
+  ['arrivals','зона прилёта',''],
+  ['departures','зона вылета',''],
+  ['escalator','эскалатор',''],
+  ['to pick up your luggage','забрать багаж','pick up — забрать']]),
+ V('amu9lrGeeok',20,93,'Аэропорт Стамбула','Смотри отрывок. Слушай: сколько в Стамбуле аэропортов и как устроен главный терминал?',['Istanbul has two airports…','…approximately 40 km from the city center.','In 2025 alone, Istanbul Airport welcomed 85 million passengers.','…a single terminal building…','One floor is dedicated exclusively to departures…','Simply taking the escalators is enough…']),
+ M('Сколько аэропортов в Стамбуле?',['Два','Один','Три','Четыре'],'Istanbul has two airports: Sabiha Gökçen и Istanbul Airport.',VID()),
+ M('Как далеко Istanbul Airport от центра?',['Около 40 км','Около 14 км','Около 85 км','Около 4 км'],'approximately 40 km from the city center.',VID()),
+ M('Сколько пассажиров принял аэропорт в 2025 году?',['85 миллионов','45 миллионов','8,5 миллиона','58 миллионов'],'85 million passengers.',VID()),
+ M('Как перейти с этажа прилёта на этаж вылета?',['На эскалаторе','На поезде внутри терминала','На автобусе','По улице пешком'],'Simply taking the escalators is enough.',VID()),
+ T('Как блогер рассказывает о фактах','<p>Факты — в простом настоящем времени:</p><p class="ex">Istanbul <b>has</b> two airports.<br>The airport <b>handles</b> most flights.</p><p><b>is located</b> — находится:<br><span class="ex">It’s located on the European side.</span></p>'),
+ B('Аэропорт находится на европейской стороне.','The airport is located on the European side.',['locates','in']),
+ P('Соедини пары',[['luggage','багаж'],['passport control','паспортный контроль'],['exit','выход'],['flight','рейс']]),
+ M('«After you pick up your luggage…» Что значит pick up?',['Забрать','Поднять над головой','Собрать','Оплатить'],'pick up — забрать (багаж, человека, заказ).'),
+ Y('Как спросить «Какой выход на посадку?»',['Which gate is it?','What gate is it?','Which gate?','What gate?','Which gate is our flight?']),
+ W('Напиши 1–2 предложения по-английски: из какого аэропорта ты летала в последний раз и какой он? (big, small, modern, comfortable…)','Last time we flew from Khabarovsk. It’s a small but comfortable airport.')
+]},
+{id:'w1l5',title:'Видео: деньги и банкоматы',emoji:'💱',items:[
+ I('Новые слова: деньги',[
+  ['exchange office','обменник',''],
+  ['exchange rate','курс обмена',''],
+  ['ATM','банкомат','читается «эй-ти-эм»'],
+  ['to withdraw cash','снять наличные','']]),
+ T('Сравнения: повторяем','<p>Помнишь сравнения? Блогер говорит про обменники: <i>«some of the <b>worst</b> exchange rates»</i>, <i>«a <b>better</b> recommendation»</i>.</p><p class="ex">good → better → the best<br>bad → worse → the worst<br>cheap → cheaper → the cheapest<br>expensive → more expensive → the most expensive</p>'),
+ M('The rate at the bank is ___ than at the airport.',['better','good','best','more good'],'good → better (than).'),
+ M('This is the ___ exchange office in the city!',['worst','worse','baddest','most bad'],'bad → worse → the worst.'),
+ V('amu9lrGeeok',122,181,'Где менять деньги','Смотри отрывок: почему блогер не советует менять деньги в обменниках сразу у выхода?',['…you will find two exchange offices…','…some of the worst exchange rates that we have seen.','$1 was 43 Turkish Lira.','…they were buying US dollars for 36.65…','…you are losing 15% of your money.','…the difference should be between 2 to 3%.']),
+ M('Почему не стоит менять деньги в обменниках у выхода?',['Там один из худших курсов','Там долгая очередь','Там не берут доллары','Они закрыты ночью'],'some of the worst exchange rates.',VID()),
+ M('Сколько денег теряешь, если меняешь там?',['15%','2–3%','50%','5%'],'you are losing 15% of your money. В городе разница обычно 2–3%.',VID()),
+ V('amu9lrGeeok',225,276,'Банкоматы','Смотри дальше: какая комиссия у банкоматов и каких банкоматов лучше избегать?',['…you can also find ATMs.','…how much commission each bank will charge you…','…it will range between 5% to 10%.','…they don’t even have any logo of any official bank…','…they have very bad exchange rates.','I suggest staying away from these…']),
+ M('Каких банкоматов лучше избегать?',['Без логотипа банка','Банкоматов турецких банков','Тех, что у выхода','Всех подряд'],'stay away from — держаться подальше от.',VID()),
+ M('Какая обычно комиссия при снятии денег?',['5–10%','1%','15–20%','0%'],'between 5% to 10%.',VID()),
+ B('Где можно снять наличные?','Where can I withdraw cash?',['remove','from'],['Where can I withdraw some cash?']),
+ M('Что ответить?',['Small notes, please.','Small papers, please.','Little money, please.','Small coins notes.'],'notes — купюры (брит.), в Америке — bills.',{chat:C('Cashier','Would you like it in large or small notes?')}),
+ M('Excuse me, I think you’re ___ my seat.',['in','on','at','by'],'Повторяем: in my seat.')
+]},
+{id:'w1l6',title:'Такси и трансфер',emoji:'🚕',items:[
+ I('Новые фразы: дорога до отеля',[
+  ['How much is it to the city centre?','Сколько стоит до центра?','centre (брит.) = center (амер.)'],
+  ['Could you take me to this address?','Отвезёте по этому адресу?',''],
+  ['Is there a shuttle to the hotel?','Есть трансфер до отеля?','shuttle — автобус-трансфер'],
+  ['Keep the change.','Сдачи не надо.','']]),
+ V('amu9lrGeeok',684,726,'Такси из аэропорта','Смотри отрывок: что блогер говорит о таксистах и сколько стоит поездка?',['…you can find all the taxi services right at Exit 13.','The prices are already written…','…we cannot guarantee that every taxi driver will be honest.','…some will try to charge you a little bit extra…','…the prices might range from $50 to $70…']),
+ M('Что блогер говорит о таксистах?',['Некоторые могут попросить больше в конце','Все таксисты честные','Такси бесплатное','Такси надо бронировать за неделю'],'charge you a little bit extra — взять немного больше.',VID()),
+ M('Сколько стоит такси до города?',['$50–70','$15–20','$5–7','$150–170'],'from $50 to $70 depending on your route.',VID()),
+ T('Прошедшее время: вспоминаем','<p>Рассказываем, как было, — past simple:</p><p class="ex">We land<b>ed</b> in Istanbul.<br>We <b>took</b> a taxi.<br>It <b>cost</b> 60 dollars.<br>The driver <b>was</b> nice.</p><p>Неправильные глаголы: take → took, pay → paid, get → got, go → went, have → had.</p>'),
+ S('Правильный или неправильный глагол?',['-ed (правильные)','неправильные'],[['landed',0],['booked',0],['took',1],['paid',1],['arrived',0],['got',1]]),
+ M('Last year we ___ a taxi from the airport to the port.',['took','taked','take','have took'],'take → took.'),
+ B('Сколько стоит до центра города?','How much is it to the city centre?',['cost’s','many'],['How much is it to the city center?']),
+ M('Что ответить?',['To the Grand Hotel, please.','In Grand Hotel.','Grand Hotel go.','At the Grand Hotel, please.'],'Куда? → to.',{chat:C('Taxi driver','Where to?')}),
+ Y('Переведи: «Сдачи не надо.»',['Keep the change.','Keep the change, please.']),
+ K('Твоя первая голосовушка 🎙️','Расскажи 3–4 предложения, как вы с Женей летели в последний раз. В прошедшем времени!',['Last time we flew to…','We landed in…','We took a taxi / a transfer to the hotel.','Zhenya ordered another beer 😄']),
+ M('Как вежливо попросить ещё кофе?',['Could I have another coffee, please?','I want more coffee.','Coffee again.','Give one more coffee.'],'another coffee — ещё один кофе.')
+]},
+{id:'w1l7',title:'Контрольная точка ✈️',emoji:'⭐',boss:true,items:[
+ T('Контрольная точка','<p>Повторяем всю неделю: регистрацию, самолёт, деньги, такси.</p><p>Ошибки — это нормально! Они сами вернутся в «Практике», пока не запомнятся. 🌊</p>'),
+ P('Соедини пары',[['aisle seat','место у прохода'],['delayed','задержан'],['withdraw cash','снять наличные'],['Keep the change','сдачи не надо']]),
+ B('Можно мне место у окна, пожалуйста?','Can I have a window seat, please?',['the','on'],['Could I have a window seat, please?']),
+ M('The flight ___ delayed.',['is','has','does','are'],'Рейс (что?) задержан → is delayed.'),
+ M('Что ответить? (hold — багажный отсек)',['No, it’s my hand luggage.','No, it’s my holding.','No, I hold it.','Yes, I’m holding it.'],'in the hold — в багажном отсеке.',{chat:C('Check-in agent','Is this bag going in the hold?')}),
+ M('This ATM has a ___ rate than that one.',['better','best','good','more better'],'better than — лучше, чем.'),
+ Y('Спроси: «Есть трансфер до отеля?»',['Is there a shuttle to the hotel?','Is there a transfer to the hotel?','Is there a shuttle bus to the hotel?']),
+ M('a quarter past six — это…',['6:15','6:45','6:25','5:45'],'past — «после»: четверть после шести.'),
+ B('Вчера мы прилетели в Стамбул.','We landed in Istanbul yesterday.',['land','to'],['Yesterday we landed in Istanbul.']),
+ S('Где это говорят?',['В аэропорту','В самолёте'],[['Which gate is it?',0],['Please fasten your seatbelts.',1],['Chicken or pasta?',1],['Any liquids in your bag?',0],['Could I get past, please?',1],['How many bags can I check in?',0]]),
+ M('Женя в такси показывает 100 лир и говорит «Beer!». Водитель в шоке. Что Женя хотел сказать?',['Keep the change!','Where can I withdraw cash?','Is there a shuttle?','I’d like an aisle seat.'],'Женя щедрый, просто словарь пока маленький 😄'),
+ W('Мини-отзыв для Луны по-английски: what was easy this week? what was difficult?','The airport phrases were easy. The video was a bit difficult.')
+]}
+]},
+// ───────────────────────── WEEK 2
+{id:'w2',title:'Отель all inclusive',sub:'Заселение, номер, проблемы, бассейн',emoji:'🏨',stamp:'AYT',stampName:'Antalya Resort',lessons:[
+{id:'w2l1',title:'Заселение',emoji:'🛎️',items:[
+ I('Новые фразы: ресепшен',[
+  ['We have a booking for two nights.','У нас бронь на две ночи.','booking (брит.) = reservation'],
+  ['Can we check in early?','Можно заселиться пораньше?',''],
+  ['What time is check-out?','Во сколько выезд?','check-out — время выезда'],
+  ['Could we have a room with a sea view?','Можно номер с видом на море?','']]),
+ T('check in / check-in','<p><b>check in</b> (два слова) — глагол: <i>We checked in at 2.</i><br><b>check-in</b> (через дефис) — само заселение или время: <i>Check-in is at 2 pm.</i></p><p>Бронь «на имя Ирина» — <b>under the name</b> Irina.</p>'),
+ M('Что ответить?',['Yes, under the name Irina.','Yes, on the name Irina.','Yes, for name Irina.','Yes, I reserve Irina.'],'under the name… — на имя…',{chat:C('Receptionist','Welcome! Do you have a reservation?')}),
+ P('Соедини пары',[['sea view','вид на море'],['double room','номер с большой кроватью'],['twin room','номер с двумя кроватями'],['key card','ключ-карта']]),
+ M('What time is ___?',['check-out','checking out','check out the','out-check'],'What time is check-out? — во сколько выезд?'),
+ B('Можно заселиться пораньше?','Can we check in early?',['earlier','to'],['Could we check in early?']),
+ M('Что сказали?',['Завтрак с 7 до 10:30','Завтрак в 7:10','Завтрак до 7','Завтрак длится 30 минут'],'from… to… — с… до…',{chat:C('Receptionist','Breakfast is from 7 to 10:30 in the main restaurant.')}),
+ M('Что ответить?',['Sure, here you are.','Sure, see.','Yes, look it.','Sure, here is it.'],'Here you are / Here they are — вот, пожалуйста.',{chat:C('Receptionist','Could I see your passports, please?')}),
+ Y('Спроси: «Во сколько выезд?»',['What time is check-out?','What time is check out?','When is check-out?','What time is checkout?']),
+ M('Женя на ресепшене: «Bar?» 🍺 Как спросить, где бар и до скольки он работает?',['Where’s the bar and what time does it close?','Where bar and when close?','Where is bar closing?','What bar time?'],'What time does it close? — во сколько закрывается?'),
+ B('Сколько стоит до центра города?','How much is it to the city centre?',['many','costs'],['How much is it to the city center?']),
+ M('We ___ in Antalya at 5 pm yesterday.',['arrived','arrive','have arrived','arriving'],'yesterday → past simple.')
+]},
+{id:'w2l2',title:'Видео: лобби отеля',emoji:'📺',items:[
+ I('Слова для видео',[
+  ['lobby','лобби, холл',''],
+  ['welcome drink','приветственный напиток',''],
+  ['reception','ресепшен, стойка регистрации',''],
+  ['to let someone do something','разрешить кому-то что-то сделать','They let us check in early.']]),
+ V('lmuNVyanpMg',31,64,'Отель Regnum в Анталье','Британский блогер Челси показывает отель. Смотри отрывок: что им дали при заселении и что разрешили?',['Right, let’s go in. This is the lobby.','…here is where we were checked in…','…given a drink, and even some chocolate dipped strawberries.','…they let us check into our room 2 hours early.','…behind the reception you’ve got a bar…']),
+ M('Что им дали при заселении, кроме напитка?',['Клубнику в шоколаде','Торт','Цветы','Халаты'],'chocolate dipped strawberries.',VID()),
+ M('Что им разрешили?',['Заселиться на 2 часа раньше','Выехать на 2 часа позже','Бесплатный спа','Бесплатный трансфер'],'they let us check into our room 2 hours early.',VID()),
+ M('Что находится за ресепшеном?',['Бар','Бассейн','Ресторан','Спа'],'behind the reception you’ve got a bar.',VID()),
+ T('Британская речь Челси','<p><b>Right, let’s go in.</b> — Так, ну что, заходим.<br><b>I mean…</b> — ну то есть… / ну правда…<br><b>It’s giving Disney vibes</b> — модное выражение: «прям Дисней».</p>'),
+ M('«Right, let’s go in.» Что тут значит Right?',['Так, ну что ж','Направо','Правильно','Справа'],'В начале фразы right = «так, ну что ж».'),
+ B('Нам разрешили заселиться пораньше.','They let us check in early.',['allowed','to'],['They allowed us to check in early.'],'let + действие без to: let us check in. А с allowed нужно to.'),
+ M('They let us ___ in two hours early.',['check','to check','checking','checked'],'let someone do — без to.'),
+ P('Соедини пары',[['key card','ключ-карта'],['Keep the change','сдачи не надо'],['boarding pass','посадочный талон'],['under the name','на имя']]),
+ W('Опиши лобби самого красивого отеля, где вы были (может, на Мальдивах?). 1–2 предложения: The lobby was… There was…','The lobby in the Maldives was open, with a view of the ocean. There was a welcome drink with coconut.'),
+ M('Could we have a room with a ___ view?',['sea','see','sea’s','seas'],'sea view — вид на море. see — видеть.')
+]},
+{id:'w2l3',title:'Номер мечты',emoji:'🛁',items:[
+ I('Новые слова: номер',[
+  ['bathtub','ванна',''],
+  ['double sink','двойная раковина',''],
+  ['dressing gown','халат','брит.; в Америке — bathrobe'],
+  ['balcony','балкон','']]),
+ T('There is / There are','<p>Описываем, что есть в номере:</p><p class="ex">There <b>is</b> a minibar.<br>There <b>are</b> two TVs.<br><b>Is there</b> a hairdryer?<br><b>Are there</b> any towels?</p>'),
+ V('lmuNVyanpMg',336,420,'Номер Seascape Suite','Смотри отрывок: что есть в номере? Замечай всё, что услышишь.',['…welcome to the Seascape Suite.','…this is the cheapest room in the hotel…','It’s your own dressing room.','…the bathroom with the double sink… and with that huge bathtub.','…there are actually two TVs in here…','…they put all these little snacks out for us…']),
+ M('Сколько телевизоров в номере?',['Два','Один','Три','Ни одного'],'there are actually two TVs in here.',VID()),
+ M('Что приготовили в номере к их приезду?',['Снеки','Цветы','Фрукты и вино','Подарочную карту'],'they put all these little snacks out for us.',VID()),
+ M('Как называется номер?',['Seascape Suite','Sunset Room','Sea View Villa','Crown Suite'],'welcome to the Seascape Suite.',VID()),
+ M('There ___ two TVs in the room.',['are','is','be','has'],'two TVs — много → there are.'),
+ M('___ there a hairdryer in the bathroom?',['Is','Are','Does','Has'],'a hairdryer — один → Is there…?'),
+ B('В номере есть большая ванна.','There is a big bathtub in the room.',['are','bath’s'],['There’s a big bathtub in the room.']),
+ P('Соедини пары',[['hairdryer','фен'],['safe','сейф'],['slippers','тапочки'],['towel','полотенце']]),
+ Y('Спроси: «Можно номер с видом на море?»',['Could we have a room with a sea view?','Can we have a room with a sea view?','Could I have a room with a sea view?','Can I have a room with a sea view?','Could we have a sea view room?','Could we have a room with a sea view, please?','Can we have a room with a sea view, please?']),
+ M('Женя открыл мини-бар и спрашивает «Free?» 🍺 Как спросить нормально?',['Is the minibar included?','Minibar is free beer?','Free minibar is?','Does minibar free?'],'Is … included? — … входит в стоимость?')
+]},
+{id:'w2l4',title:'Если что-то сломалось',emoji:'🔧',items:[
+ I('Новые фразы: проблемы в номере',[
+  ['The air conditioning isn’t working.','Кондиционер не работает.',''],
+  ['There’s no hot water.','Нет горячей воды.',''],
+  ['Could you send someone to fix it?','Можете прислать кого-нибудь починить?','fix — чинить'],
+  ['Could we change rooms, please?','Можно поменять номер?','change rooms — во мн. числе!']]),
+ T('isn’t working и Could you…?','<p><b>isn’t working</b> — сломалось прямо сейчас (самое частое в отеле).</p><p>Просим другого человека — <b>Could you…?</b></p><p class="ex">Could you send someone?<br>Could you bring some towels?</p>'),
+ M('The TV ___ working.',['isn’t','doesn’t','not','don’t'],'isn’t working — не работает (сейчас).'),
+ M('У тебя не работает кондиционер. Что сказать?',['Hi, the air conditioning in room 305 isn’t working.','Hi, air condition broken is.','Hello, I am not working air conditioning.','Hi, my room is cold air no.'],'Номер + проблема + isn’t working.',{chat:C('Reception','Reception, how can I help?')}),
+ M('Что тебе ответили?',['Сейчас пришлют человека','Пришлют завтра','Попросили подождать в лобби','Сказали, что не могут помочь'],'right away — сразу же.',{chat:C('Reception','I’m so sorry. I’ll send someone right away.')}),
+ B('Можете принести ещё полотенец, пожалуйста?','Could you bring some more towels, please?',['another','towel'],['Could you bring more towels, please?','Could you bring some more towels?']),
+ P('Соедини пары',[['noisy','шумный'],['dirty','грязный'],['broken','сломан'],['smell','запах']]),
+ S('Это проблема или просьба?',['Проблема 😤','Просьба 🙏'],[['The shower is broken.',0],['Could we have an extra pillow?',1],['The room is very noisy.',0],['Could you clean the room later?',1],['There’s no hot water.',0],['Could we change rooms?',1]]),
+ Y('Переведи: «Нет горячей воды.»',['There’s no hot water.','There is no hot water.']),
+ M('«Our room smells of smoke.» Что это значит?',['В номере пахнет дымом','Наш номер для курящих','Мы курим в номере','Окно выходит на дым'],'smell of — пахнуть чем-то.'),
+ M('The new room is much ___ than the old one.',['quieter','quiet','more quiet','quietest'],'quiet → quieter (than).'),
+ K('Звонок на ресепшен 📞','Представь, что звонишь на ресепшен. Расскажи о двух проблемах в номере и попроси помочь.',['Hi, this is room…','The … isn’t working.','There’s no…','Could you send someone, please?'])
+]},
+{id:'w2l5',title:'All inclusive и рестораны',emoji:'🍽️',items:[
+ I('Новые фразы: что включено',[
+  ['Is it included?','Это включено?',''],
+  ['Is there an extra charge?','Есть доплата?','extra charge = surcharge = supplement'],
+  ['What time does the restaurant open?','Во сколько открывается ресторан?',''],
+  ['Could we book a table for two?','Можно забронировать столик на двоих?','']]),
+ T('Шведский стол и à la carte','<p><b>buffet</b> — шведский стол<br><b>à la carte restaurant</b> — ресторан с меню (обычно надо бронировать)<br><b>supplement / surcharge / extra charge</b> — доплата</p>'),
+ V('lmuNVyanpMg',245,262,'Рестораны à la carte','Смотри отрывок: что входит в цену в ресторанах à la carte и что советует Челси?',['…all the à la carte restaurants are included in the price of your room.','You do not have to pay extra…','…a couple items on each menu where there’s a bit of a supplement…','…I personally say avoid them. Just stick to the stuff that’s free.']),
+ M('Что входит в цену?',['Всё, кроме пары блюд с доплатой','Ничего','Только напитки','Только завтрак'],'included in the price… a bit of a supplement.',VID()),
+ M('Что советует Челси?',['Брать только то, что бесплатно','Брать блюда с доплатой','Не ходить в рестораны','Бронировать заранее'],'stick to the stuff that’s free.',VID()),
+ V('lmuNVyanpMg',460,478,'Бильярд за доплату','А теперь сюрприз: сколько они заплатили за бильярд и что пошло не так?',['…we asked if we could play pool…','…but there’s a surcharge.','We paid €6 to play pool…','They charged us twice.']),
+ M('Что случилось с бильярдом?',['Заплатили €6, но с них взяли дважды','Было бесплатно','€60 за час','Им не разрешили играть'],'They charged us twice — с нас взяли дважды.',VID()),
+ M('What time ___ the restaurant open?',['does','is','do','are'],'What time does it open? — вопрос с does.'),
+ B('Можно забронировать столик на двоих на 8 вечера?','Could we book a table for two at 8 pm?',['on','in']),
+ M('Что сказал официант?',['За это блюдо доплата 15 евро','На это блюдо скидка 15 евро','Порция 15 грамм','К блюду идёт добавка'],'supplement — доплата.',{chat:C('Waiter','This dish has a supplement of 15 euros.')}),
+ P('Соедини пары',[['buffet','шведский стол'],['drinks','напитки'],['dessert','десерт'],['included','включено']]),
+ Y('Спроси: «Можно поменять номер?»',['Could we change rooms?','Could we change rooms, please?','Can we change rooms?','Can we change rooms, please?']),
+ M('Женя узнал, что пиво в баре включено 🍺. Как заказать два пива?',['Two beers, please.','Two beer, please.','Beers two, please.','One more beer twice.'],'В баре beer считается: a beer, two beers.')
+]},
+{id:'w2l6',title:'Бассейн, солнце, «лучший отель»',emoji:'🏖️',items:[
+ I('Новые фразы: бассейн',[
+  ['Are these sunbeds free?','Эти лежаки свободны?','sunbed — лежак'],
+  ['to put on sunscreen','намазаться солнцезащитным кремом','put on, не take'],
+  ['to get sunburned','обгореть',''],
+  ['It feels warmer than it is.','Ощущается теплее, чем на самом деле.','']]),
+ V('lmuNVyanpMg',1038,1062,'Погода в январе','Смотри отрывок: какая погода в Анталье в январе и с чем Челси её сравнивает?',['…it says it’s 14° today, but it feels so much warmer.','I could happily sit out in a bikini…','…it does tend to be like 15, 16.','…all I need to know is that it’s nicer than the UK.']),
+ M('Сколько градусов по прогнозу?',['14°','24°','4°','40°'],'it says it’s 14° today.',VID()),
+ M('С чем Челси сравнивает погоду?',['С Великобританией','С Мальдивами','С Москвой','С Испанией'],'it’s nicer than the UK 😄',VID()),
+ T('«Лучший отель в моей жизни»','<p>Челси говорит: <i>«probably the best hotel room I have ever stayed in»</i>.</p><p class="ex">the best … I’ve ever …<br>the most beautiful … we’ve ever …</p><p>= лучший / самый красивый из всех, что когда-либо были.</p>'),
+ V('lmuNVyanpMg',414,426,'Фраза Челси','Послушай, как Челси говорит про номер.',['So, I’ve got to say, yeah, it is probably the best hotel room I have ever stayed in.']),
+ M('It’s the ___ hotel I’ve ever stayed in.',['best','better','most good','goodest'],'good → better → the best.'),
+ M('The Maldives is the most ___ place we’ve ever been to.',['beautiful','beautifulest','more beautiful','beauty'],'the most beautiful — самый красивый.'),
+ B('Не забудь намазаться солнцезащитным кремом!','Don’t forget to put on sunscreen!',['take','the'],['Do not forget to put on sunscreen!']),
+ M('Женя весь день лежал у бассейна без крема. Что случилось?',['He got sunburned.','He burned.','He took sun.','He is sunny.'],'get sunburned — обгореть. Просто «burned» — «сгорел» 🔥'),
+ P('Соедини пары',[['sunbed','лежак'],['shade','тень'],['pool bar','бар у бассейна'],['sunglasses','солнечные очки']]),
+ K('Лучший отель 🏝️','Расскажи про лучший отель, в котором вы были. Где он? Что там было? Почему он лучший?',['The best hotel we’ve ever stayed in was…','There was / There were…','The room had…','It was the most … place.']),
+ M('Is the minibar ___?',['included','including','include','inclusive'],'Is it included? — это включено?')
+]},
+{id:'w2l7',title:'Контрольная точка 🏨',emoji:'⭐',boss:true,items:[
+ T('Контрольная точка','<p>Неделя отеля позади! Повторяем заселение, номер, жалобы и бассейн. 🌴</p>'),
+ P('Соедини пары',[['check-out','выезд'],['surcharge','доплата'],['bathtub','ванна'],['sunburned','обгоревший']]),
+ M('There ___ no towels in the bathroom.',['are','is','has','have'],'towels — много → there are.'),
+ B('Кондиционер не работает.','The air conditioning isn’t working.',['don’t','conditioner'],['The air conditioning is not working.']),
+ M('Что тебе предлагают?',['Поздний выезд за 30 евро','Выезд через 30 минут','Заселение после 30','Скидку 30 евро'],'late check-out — поздний выезд.',{chat:C('Receptionist','Would you like a late check-out? It’s 30 euros.')}),
+ M('This is the ___ pool I’ve ever seen!',['biggest','bigger','most big','bigest'],'big → bigger → the biggest (удваиваем g).'),
+ Y('Спроси: «Это включено?»',['Is it included?','Is this included?','Is that included?']),
+ S('Где это говорят?',['Ресепшен','Ресторан','Бассейн'],[['What time is check-out?',0],['Could we book a table for two?',1],['Are these sunbeds free?',2],['Could I see your passports?',0],['Is there a supplement for this dish?',1],['Can I get a pool towel?',2]]),
+ M('«Мы забронировали номер на имя Ирина» — это…',['We booked a room under the name Irina.','We booked a room on name Irina.','We reserved room for Irina’s name.','We have booking with name Irina.'],'under the name — на имя.'),
+ B('Можно мне ещё одну подушку?','Could I have another pillow, please?',['more','other'],['Can I have another pillow, please?','Could I have another pillow?']),
+ W('Напиши отзыв об отеле мечты, как на Booking (2–3 предложения): The room was… There was… The best thing was…','The room was big and clean. There was a balcony with a sea view. The best thing was the spa.'),
+ M('Женя пишет отзыв: «Beer good. One more beer.» 🍺 Помоги — что звучит лучше?',['The pool bar was great, and the drinks were included.','Beer is the most good.','More beer goodest.','Bar was best beer.'],'Женя, это пятёрка! ⭐')
+]}
+]},
+// ───────────────────────── WEEK 3
+{id:'w3',title:'Аптека за границей',sub:'Симптомы, лекарства, инструкции, косметика',emoji:'💊',stamp:'RX',stampName:'Pharmacy Abroad',lessons:[
+{id:'w3l1',title:'Что болит?',emoji:'🤒',items:[
+ I('Новые фразы: симптомы',[
+  ['I have a headache.','У меня болит голова.',''],
+  ['I have a sore throat.','У меня болит горло.','sore — воспалённый, больной'],
+  ['I have an upset stomach.','У меня расстройство желудка.',''],
+  ['My back hurts.','У меня болит спина.','hurt — болеть']]),
+ T('Как сказать «болит»','<p class="ex">I have a <b>…ache</b>: headache, stomachache, toothache, earache<br>I have a <b>sore …</b>: sore throat, sore eyes<br>My <b>…</b> hurts: My back hurts. My feet hurt.</p><p>Не забывай <b>a</b>: I have <b>a</b> headache, <b>a</b> cold, <b>a</b> runny nose (насморк).</p>'),
+ P('Соедини пары',[['headache','головная боль'],['sore throat','боль в горле'],['a cold','простуда'],['a temperature','температура']]),
+ M('I have ___ headache.',['a','the','—','an'],'I have a headache — с артиклем a.'),
+ M('My feet ___ after the excursion.',['hurt','hurts','is hurt','pain'],'feet — много → hurt без s.'),
+ B('У меня болит горло и насморк.','I have a sore throat and a runny nose.',['ill','the'],['I’ve got a sore throat and a runny nose.']),
+ M('Как описать проблему Жени?',['My husband got sunburned. His shoulders are red and they hurt.','My husband is sun burn.','Husband sunned.','He has a sunny.'],'got sunburned — обгорел.',{chat:C('Pharmacist','What are the symptoms?')}),
+ M('Что ответить?',['Since yesterday.','From yesterday ago.','Yesterday since.','Two days before.'],'since yesterday — со вчерашнего дня.',{chat:C('Pharmacist','How long have you had it?')}),
+ S('Как сказать?',['I have a …','My … hurts'],[['headache',0],['sore throat',0],['back',1],['cold',0],['knees',1],['stomachache',0]]),
+ Y('Переведи: «У меня болит голова.»',['I have a headache.','I’ve got a headache.','I have got a headache.']),
+ M('«I feel sick» в британском английском обычно значит…',['Меня тошнит','Я болею чем-то серьёзным','Мне грустно','Я устала'],'В Британии sick — чаще всего «тошнит».'),
+ M('There ___ no hot water in our room.',['is','are','has','have'],'Повторяем: there is no hot water.'),
+ M('«I’ve been bitten by mosquitoes.» Что случилось?',['Меня покусали комары','Я укусила комара','Комары улетели','Я купила средство от комаров'],'bitten — укушен.')
+]},
+{id:'w3l2',title:'«У вас есть что-нибудь от…?»',emoji:'🧴',items:[
+ I('Новые фразы: в аптеке',[
+  ['Do you have anything for a sore throat?','У вас есть что-нибудь от боли в горле?','от = for'],
+  ['Do I need a prescription?','Мне нужен рецепт?',''],
+  ['Is it over the counter?','Это без рецепта?','over the counter = OTC'],
+  ['Can I take it with alcohol?','Можно с алкоголем?','вопрос для Жени 😄']]),
+ T('Тебе как фармацевту 😉','<p>«От головы» — <b>for</b> a headache, не from.</p><p class="ex">paracetamol (брит.) = acetaminophen / Tylenol (амер.)<br>painkillers — обезболивающие<br>antihistamines — антигистаминные<br>plasters (брит.) = Band-Aids (амер.) — пластыри</p><p>Ловушка: <b>recipe</b> — рецепт блюда, <b>receipt</b> — чек. Рецепт врача — <b>prescription</b>.</p>'),
+ P('Соедини пары',[['painkillers','обезболивающие'],['antihistamine','антигистаминное'],['plasters','пластыри'],['eye drops','глазные капли']]),
+ P('Для путешествий',[['motion sickness tablets','таблетки от укачивания'],['mosquito repellent','средство от комаров'],['after-sun','крем после загара'],['rehydration salts','соли для регидратации']]),
+ M('Do you have anything ___ motion sickness?',['for','from','against','of'],'anything for… — что-нибудь от…'),
+ M('Что ответить, если аллергии нет?',['No, I’m not.','No, I don’t.','No allergy is.','Not allergic I.'],'Are you…? → No, I’m not.',{chat:C('Pharmacist','Are you allergic to anything?')}),
+ M('Что сказал фармацевт?',['Это без рецепта, а антибиотики — только по рецепту','Всё только по рецепту','Антибиотики продают без рецепта','Это прилавок с антибиотиками'],'over the counter — без рецепта.',{chat:C('Pharmacist','These are over the counter, but for antibiotics you need a prescription.')}),
+ B('Мне нужен рецепт?','Do I need a prescription?',['recipe','need’s'],[],'recipe — рецепт пирога 🥧, а врачебный — prescription.'),
+ M('Рецепт от врача по-английски — это…',['prescription','recipe','receipt','description'],'receipt — чек, recipe — рецепт блюда.'),
+ Y('Спроси: «У вас есть что-нибудь от укусов комаров?»',['Do you have anything for mosquito bites?','Have you got anything for mosquito bites?','Do you have anything for insect bites?']),
+ M('Женя: «Can I take it with beer?» 🍺 Фармацевт: «I wouldn’t recommend it.» Что это значит?',['Я бы не советовал','Можно, но немного','Я не понимаю','Рекомендую с пивом'],'I wouldn’t recommend it — вежливое «не надо».'),
+ B('Во сколько открывается ресторан?','What time does the restaurant open?',['opens','is'])
+]},
+{id:'w3l3',title:'Видео: аптеки Таиланда',emoji:'📺',items:[
+ I('Слова для видео',[
+  ['chain','сеть (магазинов, аптек)','chain pharmacy — сетевая аптека'],
+  ['skin care','уход за кожей',''],
+  ['ingredients','состав',''],
+  ['label','этикетка','']]),
+ V('AZ6iDIUdj-U',33,93,'Аптеки в Бангкоке','Канадец Cal живёт в Бангкоке. Вы там были — сравни! Смотри отрывок: что продают в сетевых аптеках и о чём он предупреждает?',['…the big branch-chain pharmacies…','…they tend to be located in malls such as Watsons and Boots…','…they sell a lot of things like skin care products and vitamins…','…you will normally need to provide a prescription from a doctor…','…be careful that you’re not buying a skin whitening cream…','…check those ingredients labels…']),
+ M('Где обычно находятся сетевые аптеки (Watsons, Boots)?',['В торговых центрах','На пляжах','В аэропорту','В отелях'],'located in malls — в торговых центрах.',VID()),
+ M('Чего там много?',['Ухода за кожей и витаминов','Только лекарств','Сувениров','Еды'],'skin care products and vitamins.',VID()),
+ M('Что нужно для рецептурного препарата в такой аптеке?',['Рецепт от врача','Паспорт','Наличные','Ничего'],'a prescription from a doctor.',VID()),
+ M('О каком креме он предупреждает?',['Об отбеливающем','О солнцезащитном','О кремах для рук','О детских кремах'],'skin whitening cream — отбеливающий крем, их там очень много.',VID()),
+ M('Что он советует?',['Проверять состав на этикетке','Покупать только в ТЦ','Не покупать косметику','Просить скидку'],'check those ingredients labels.',VID()),
+ T('Полезные связки из видео','<p class="ex">keep in mind that… — имей в виду, что…<br>be careful (that)… — следи, чтобы…<br>check the ingredients — проверь состав</p>'),
+ B('Всегда проверяй состав.','Always check the ingredients.',['structure','checks']),
+ M('Keep in ___ that you need a prescription.',['mind','head','memory','brain'],'keep in mind — иметь в виду.'),
+ M('Что ответить?',['I have a sore throat. Do you have anything for it?','I sore throat. Anything?','My throat is hurting me painful.','I have a throat sore.'],'Повторяем: симптом + Do you have anything for it?',{chat:C('Pharmacist','Hi! What can I do for you?')}),
+ W('Ты же фармацевт! 😉 Напиши 1–2 предложения: What do people in Russia usually buy at the pharmacy?','People usually buy painkillers, vitamins and cold medicine.')
+]},
+{id:'w3l4',title:'Инструкции и дозировка',emoji:'📋',items:[
+ I('Новые фразы: как принимать',[
+  ['Take one tablet twice a day.','Принимать по одной таблетке два раза в день.',''],
+  ['after meals','после еды',''],
+  ['Do not exceed the stated dose.','Не превышать указанную дозу.','exceed — превышать'],
+  ['May cause drowsiness.','Может вызывать сонливость.','']]),
+ T('Язык инструкций','<p class="ex">once a day — раз в день<br>twice a day — два раза в день<br>three times a day — три раза в день<br>every 6 hours — каждые 6 часов<br>before / after / with meals — до / после / во время еды<br>on an empty stomach — натощак</p><p>На упаковках — повелительное наклонение: <b>Take…</b> <b>Do not…</b> <b>Shake well.</b></p>'),
+ P('Соедини пары',[['once a day','раз в день'],['on an empty stomach','натощак'],['with food','во время еды'],['at bedtime','перед сном']]),
+ M('«Take 2 tablets every 6 hours. Do not take more than 8 tablets in 24 hours.» Что это значит?',['По 2 таблетки каждые 6 часов, не больше 8 в сутки','По 6 таблеток 2 раза в день','По 8 таблеток каждые 24 часа','По 2 таблетки 6 раз в день'],'Ты это знаешь лучше всех 😉'),
+ M('«Shake well before use.» Что это значит?',['Хорошо взболтать перед применением','Хорошо поесть перед приёмом','Встряхнуть после применения','Использовать при тряске'],'shake — трясти, взбалтывать.'),
+ M('Take this ___ a day, in the morning and in the evening.',['twice','two','second','double'],'twice a day — два раза в день.'),
+ B('Принимайте по одной таблетке три раза в день после еды.','Take one tablet three times a day after meals.',['eat','once']),
+ M('Что сказал фармацевт?',['Запивать большим количеством воды','Растворить в воде','Не пить воду','Принимать с газировкой'],'plenty of — много.',{chat:C('Pharmacist','Take it with plenty of water.')}),
+ S('Как принимать или предупреждение?',['Как принимать','Предупреждение ⚠️'],[['Take with food.',0],['May cause drowsiness.',1],['Twice a day.',0],['Do not drive after taking.',1],['Dissolve in water.',0],['Keep out of reach of children.',1]]),
+ Y('Как сказать «два раза в день»?',['twice a day','two times a day']),
+ M('Do I need a ___?',['prescription','recipe','receipt','subscription'],'Повторяем: prescription — рецепт врача.'),
+ M('На упаковке Жениного лекарства: «Avoid alcohol.» Что это значит для Жени? 🍺',['Никакого пива 😢','Можно одно пиво','Пиво только вечером','Обязательно с алкоголем'],'avoid — избегать.'),
+ K('Ты — фармацевт в Турции 💊','Объясни Жене по-английски, как принимать таблетки от простуды: как часто, до или после еды и что нельзя.',['Take one tablet…','…times a day.','before / after meals','Don’t drink alcohol with it.'])
+]},
+{id:'w3l5',title:'Видео: дженерики и рецепты',emoji:'📺',items:[
+ I('Слова для видео',[
+  ['over the counter','без рецепта',''],
+  ['brand name','оригинальный препарат, бренд',''],
+  ['generic','дженерик',''],
+  ['contradiction','противоречие','']]),
+ V('AZ6iDIUdj-U',105,137,'Сетевые и уличные аптеки','Смотри отрывок: чем отличаются сетевые аптеки от маленьких аптек на улице?',['…Thailand is a country of contradictions.','…rules around prescription medications that the big chain pharmacies will follow…','…smaller pharmacies and non-chain pharmacies will not follow the same rule.','…buy virtually any prescription medication over the counter…']),
+ M('Чем отличаются маленькие аптеки?',['Часто продают рецептурное без рецепта','Продают только косметику','Сетевые продают всё без рецепта','Ничем'],'smaller pharmacies… will not follow the same rule.',VID()),
+ M('Каким словом Cal описывает Таиланд? «A country of…»',['contradictions','pharmacies','freedom','doctors'],'a country of contradictions — страна противоречий.',VID()),
+ V('AZ6iDIUdj-U',287,300,'Дженерики','Короткий кусочек: что он говорит про дженерики?',['…normally you can get a generic version of most medications…','…they’ll be much cheaper than in western countries…','…where you may be paying for a name brand.']),
+ M('Что он говорит про дженерики?',['Они намного дешевле, чем брендовые на Западе','Их нет в Таиланде','Они дороже','Они только по рецепту'],'much cheaper than in western countries.',VID()),
+ T('Сравнения — снова пригодились','<p>Повторяем неделю 1, но про аптеки:</p><p class="ex">Generics are <b>cheaper than</b> brand names.<br>In Thailand, it’s <b>easier</b> to see a doctor.<br>It takes <b>longer</b> in Canada.</p>'),
+ M('Generics are much ___ than brand names.',['cheaper','cheap','cheapest','more cheap'],'cheap → cheaper than.'),
+ M('In Canada, it takes ___ to see a doctor than in Thailand.',['longer','long','longest','more long'],'long → longer.'),
+ B('В Таиланде многие лекарства продаются без рецепта.','In Thailand, many medicines are sold over the counter.',['recipe','sells'],['Many medicines are sold over the counter in Thailand.']),
+ W('Сравни 1–2 предложениями аптеки в России и в другой стране, где ты была: In Russia, pharmacies are… In Thailand / Japan / Turkey, they are…','In Russia, pharmacies are everywhere. In Japan, they are bigger and sell a lot of cosmetics.'),
+ M('«Take on an empty stomach» — это…',['Натощак','После еды','Во время еды','Перед сном'],'Повторяем прошлый урок.')
+]},
+{id:'w3l6',title:'Косметика и солнце',emoji:'💄',items:[
+ I('Новые фразы: бьюти-покупки',[
+  ['Is it suitable for sensitive skin?','Подходит для чувствительной кожи?','suitable for — подходит для'],
+  ['Do you have it in a lighter shade?','Есть на тон светлее?','shade — оттенок'],
+  ['Can I try a tester?','Можно попробовать тестер?',''],
+  ['I’m looking for a sunscreen, SPF 50.','Я ищу солнцезащитный крем SPF 50.','I’m looking for… — я ищу…']]),
+ T('should — советуем','<p class="ex">You <b>should</b> use SPF every day.<br>You <b>shouldn’t</b> stay in the sun at noon.</p><p>После should — глагол без to: should <b>use</b>, не should to use.</p>'),
+ P('Соедини пары',[['moisturiser','увлажняющий крем'],['cleanser','очищающее средство'],['shade','оттенок'],['oily skin','жирная кожа']]),
+ M('Что ответить?',['Yes, I’m looking for a moisturiser for dry skin.','Yes, I search cream dry.','Yes, I look cream.','I’m finding moisturiser.'],'I’m looking for… — я ищу…',{chat:C('Shop assistant','Hi! Can I help you?')}),
+ M('You ___ put on sunscreen every two hours.',['should','should to','must to','shoulds'],'should + глагол без to.'),
+ B('Этот крем подходит для чувствительной кожи?','Is this cream suitable for sensitive skin?',['good','sensible']),
+ M('«sensible» значит…',['Разумный','Чувствительный','Сенсорный','Ощутимый'],'Ложный друг! sensible — разумный, а чувствительный — sensitive.'),
+ S('Советы Жене на пляже',['You should 👍','You shouldn’t 👎'],[['put on sunscreen',0],['sleep in the sun',1],['drink water',0],['drink ten beers',1],['wear a hat',0],['forget your sunglasses',1]]),
+ Y('Спроси: «Можно попробовать тестер?»',['Can I try a tester?','Could I try a tester?','Can I try the tester?','Could I try the tester?']),
+ P('Повторяем аптеку',[['plasters','пластыри'],['painkillers','обезболивающие'],['prescription','рецепт врача'],['label','этикетка']]),
+ K('Женя обгорел 🦞','Ты — фармацевт. Что ты посоветуешь Жене? Используй should / shouldn’t.',['You got sunburned.','You should put on after-sun.','You shouldn’t stay in the sun.','Drink plenty of water.']),
+ M('It’s the ___ sunscreen I’ve ever used!',['best','better','goodest','most good'],'Повторяем: the best … I’ve ever…')
+]},
+{id:'w3l7',title:'Контрольная точка 💊',emoji:'⭐',boss:true,items:[
+ T('Контрольная точка','<p>Аптечная неделя — твоя родная территория 😉 Проверим, всё ли запомнилось.</p>'),
+ P('Соедини пары',[['sore throat','боль в горле'],['drowsiness','сонливость'],['over the counter','без рецепта'],['sensitive skin','чувствительная кожа']]),
+ M('Что ответить?',['No, I don’t. Is there an over-the-counter alternative?','No, I haven’t recipe.','No prescription I.','No, I have not a recipe.'],'alternative — замена, альтернатива.',{chat:C('Pharmacist','Do you have a prescription for this?')}),
+ M('Take this medicine ___ a day.',['three times','three time','thrice times','in three'],'three times a day.'),
+ B('У вас есть что-нибудь от расстройства желудка?','Do you have anything for an upset stomach?',['from','the'],['Have you got anything for an upset stomach?']),
+ M('«receipt» — это…',['Чек','Рецепт врача','Ресепшен','Расписка'],'receipt — чек. Буква p не читается: [rɪˈsiːt].'),
+ Y('Переведи: «У меня болит спина.»',['My back hurts.','I have backache.','I have a backache.','I’ve got backache.','I’ve got a backache.','My back is hurting.']),
+ S('Где это говорят?',['Аптека 💊','Отель 🏨'],[['Do I need a prescription?',0],['What time is check-out?',1],['Take twice a day.',0],['The shower isn’t working.',1],['Is it suitable for sensitive skin?',0],['Could we change rooms?',1]]),
+ M('You ___ drink alcohol with these tablets.',['shouldn’t','don’t should','not should','shouldn’t to'],'shouldn’t + глагол.'),
+ B('Где можно снять наличные?','Where can I withdraw cash?',['take','money'],['Where can I withdraw some cash?']),
+ W('Какую фразу этой недели ты точно скажешь в Турции? Напиши её и когда пригодится.','Do you have anything for mosquito bites? — every evening by the sea 😄'),
+ M('Женя гордо выучил: «Do you have anything for a headache?» Когда он это скажет? 😄',['Утром после вечера в баре','Перед вылетом','При заселении','В спа'],'Женя знает, зачем учит английский 😄')
+]}
+]},
+// ───────────────────────── WEEK 4
+{id:'w4',title:'Хамам и спа',sub:'Запись, процедуры, впечатления, истории',emoji:'🛁',stamp:'SPA',stampName:'Hammam & Spa',lessons:[
+{id:'w4l1',title:'Запись в спа',emoji:'📅',items:[
+ I('Новые фразы: спа-ресепшен',[
+  ['I’d like to book a massage for two.','Я бы хотела записаться на массаж для двоих.',''],
+  ['How long does it take?','Сколько это длится?',''],
+  ['What’s included in the package?','Что входит в пакет?','package — пакет услуг'],
+  ['Is it separate for men and women?','Раздельно для мужчин и женщин?','']]),
+ T('Сколько длится?','<p class="ex">How long does it take? — It takes about an hour.<br>treatment — процедура<br>appointment — запись на время</p>'),
+ P('Соедини пары',[['treatment','процедура'],['scrub','скраб, пилинг'],['package','пакет услуг'],['appointment','запись (на время)']]),
+ M('Что ответить, если удобно в 3?',['3 pm works for us.','3 pm is working us.','We work at 3.','3 pm is slotting.'],'… works for us — нам подходит.',{chat:C('Spa receptionist','We have a slot at 3 pm or at 5 pm.')}),
+ M('How long ___ it take?',['does','is','do','takes'],'How long does it take?'),
+ B('Я бы хотела записаться на массаж для двоих на завтра.','I’d like to book a massage for two for tomorrow.',['write','on'],['I would like to book a massage for two for tomorrow.']),
+ M('Что входит в пакет?',['Скраб, пенный массаж и чай','Только чай','Скраб и обед','Сауна и бассейн'],'foam massage — пенный массаж.',{chat:C('Spa receptionist','The hammam package includes a scrub, a foam massage and tea.')}),
+ Y('Спроси: «Сколько это длится?»',['How long does it take?','How long does it last?','How long is it?']),
+ M('«Mixed hammam» значит…',['Общий для мужчин и женщин','Смешанные процедуры','Хамам с бассейном','Хамам для детей'],'mixed — общий, смешанный.'),
+ M('Is it suitable ___ sensitive skin?',['for','to','with','at'],'Повторяем: suitable for.'),
+ M('Как спросить «Есть доплата?»',['Is there an extra charge?','Is there more pay?','Is it extra money?','Do you charge extra pay?'],'Повторяем отель.'),
+ M('Женя спрашивает в спа: «Beer massage?» 🍺 На самом деле он хотел узнать, можно ли пойти вдвоём. Как сказать?',['Can we go together?','Beer for two?','Massage together beer?','We together go?'],'together — вместе.')
+]},
+{id:'w4l2',title:'Видео: раздевалка и сауна',emoji:'📺',items:[
+ I('Слова для видео',[
+  ['slippers','тапочки',''],
+  ['towel','полотенце',''],
+  ['changing room','раздевалка',''],
+  ['to sweat','потеть','']]),
+ V('VyYaU9gr_YU',72,157,'Хамам в Стамбуле','Американская пара Wyatt и Reyka идут в хамам. Смотри отрывок: что им выдали и какой первый шаг?',['All right so we got slippers, shorts, and a towel.','Reyka’s in the women’s, I’m in the men’s.','These are like the thinnest paper shorts ever.','They’re so small on my feet.','Step one is sauna for 15 minutes and just sweat.','Let’s sweat out all those toxins…']),
+ M('Что им выдали?',['Тапочки, шорты и полотенце','Халат и шапочку','Только полотенце','Купальники'],'we got slippers, shorts, and a towel.',VID()),
+ M('Что не так с обувью Уайатта?',['Она слишком маленькая','Она мокрая','Её нет','Она слишком большая'],'size 6 на его 13-й размер 😄',VID()),
+ M('Шаг 1 — сауна. Сколько минут?',['15','5','50','30'],'sauna for 15 minutes.',VID()),
+ M('Зачем, по их словам, нужна сауна?',['Пропотеть, чтобы потом всё соскрести','Согреться перед бассейном','Поспать','Попить чаю'],'sweat out the toxins so they can scrape it off.',VID()),
+ T('Фразовые глаголы из видео','<p class="ex">put on — надеть<br>sweat out — выпотеть<br>scrape off — соскрести</p><p><b>We got slippers</b> — got здесь = «нам дали, мы получили».</p>'),
+ M('How do I ___ this on?',['put','wear','dress','take'],'put on — надеть.'),
+ B('Нам дали тапочки и полотенце.','We got slippers and a towel.',['give','the']),
+ P('Повторяем',[['drowsiness','сонливость'],['sunscreen','солнцезащитный крем'],['changing room','раздевалка'],['package','пакет услуг']]),
+ M('It’s ___ hot down here!',['extremely','extreme','most','very much'],'extremely hot — очень-очень жарко.'),
+ W('Напиши 1–2 предложения: Have you ever been to a sauna or a hammam? What was it like?','Yes, I have. We went to a hammam in the UAE. It was hot but very relaxing.')
+]},
+{id:'w4l3',title:'Видео: шаги хамама',emoji:'📺',items:[
+ I('Слова для видео',[
+  ['marble','мрамор',''],
+  ['scratchy','жёсткий, колючий',''],
+  ['dead skin','омертвевшая кожа',''],
+  ['to splash','плескать, обливать','']]),
+ V('VyYaU9gr_YU',301,420,'Шаг за шагом','Смотри отрывок: что делают в хамаме и в каком порядке?',['…one more, which is the hammam scrub therapy.','…we basically go on these marble beds…','It’s like a hot granite. I was expecting it to be cold.','…they take this water in this bowl, and they just sort of splash it all over us.','…they take this scratchy towel, and they just rub your skin like crazy.','You have a lot of dead skin.']),
+ M('На что они ложатся?',['На горячую мраморную плиту','На лежак у бассейна','На полотенце на полу','На кушетку'],'marble beds / a slab of granite.',VID()),
+ M('Чего ожидал Уайатт?',['Что камень будет холодным','Что будет больно','Что будет музыка','Что будет темно'],'I was expecting it to be cold.',VID()),
+ O('Расставь шаги хамама по порядку',['Sauna','Steam room','Washing with warm water','Scrubbing with a scratchy towel','Foam massage','Washing off']),
+ M('У кого больше омертвевшей кожи?',['У Уайатта','У Рейки','Одинаково','Ни у кого'],'You have a lot of dead skin — I do 😄',VID()),
+ T('Рассказываем по порядку','<p class="ex">First, … — Сначала…<br>Then, … — Потом…<br>After that, … — После этого…<br>Finally, … — И наконец…</p>'),
+ M('___, they wash you with warm water. Then they scrub you.',['First','Finally','After','Last'],'First — сначала.'),
+ B('Сначала сауна, потом парная.','First the sauna, then the steam room.',['after','finally']),
+ M('«It’s right on the borderline of painful.» Как это?',['На грани боли','Совсем не больно','Очень больно','Больно только на границе'],'borderline — грань.'),
+ M('There ___ a lot of bubbles!',['were','was','is','be'],'bubbles — много → there were (прошлое).'),
+ M('Что ответить, если у тебя аллергия на лаванду?',['Yes, I’m allergic to lavender.','Yes, I allergy lavender.','Yes, lavender is my allergic.','I have allergic lavender.'],'allergic to — аллергия на.',{chat:C('Therapist','Do you have any allergies?')})
+]},
+{id:'w4l4',title:'Видео: пенный массаж',emoji:'🫧',items:[
+ I('Новые фразы: на массаже',[
+  ['Could you press a bit harder?','Можно чуть сильнее?',''],
+  ['A bit softer, please.','Чуть мягче, пожалуйста.',''],
+  ['It tickles!','Щекотно!',''],
+  ['I’m in heaven.','Я в раю.','']]),
+ V('VyYaU9gr_YU',452,562,'Пенный массаж','Смотри отрывок: как делают пену и что моют в конце?',['They take this specific kind of bag, they fill it with soap…','…and then they swing it around to make it all bubbly.','They do your feet, your hands, your arms, your head, your face.','I think I like it better than regular massages.','Are you in heaven? I’m very much in heaven.','They’re washing our hair.']),
+ M('Как делают пену?',['Наполняют мешок мылом и раскручивают','Взбивают венчиком','Льют шампунь из бутылки','Используют машину для пены'],'fill it with soap and swing it around.',VID()),
+ M('Что Рейке понравилось больше обычного массажа?',['Пенный массаж хамама','Сауна','Чай','Парная'],'I like it better than regular massages.',VID()),
+ M('Что им моют в конце?',['Волосы','Ноги','Только руки','Ничего'],'They’re washing our hair.',VID()),
+ T('Чуть сильнее, гораздо лучше','<p class="ex">a bit harder — чуть сильнее<br>a little softer — чуть мягче<br>much better — гораздо лучше</p><p>I like it <b>better than</b>… — мне нравится больше, чем…<br>Не путай: <b>than</b> — чем, <b>then</b> — потом.</p>'),
+ M('Could you press a bit ___, please? It hurts.',['softer','soft','softest','more soft'],'soft → softer.'),
+ M('Что ответить, если всё отлично?',['Yes, it’s perfect, thank you.','Yes, pressure is good me.','Yes, OK pressing.','I’m pressure.'],'It’s perfect — идеально.',{chat:C('Therapist','Is the pressure OK?')}),
+ B('Мне это нравится больше, чем обычный массаж.','I like it better than a regular massage.',['most','then'],['I like it more than a regular massage.']),
+ P('Соедини пары',[['It tickles','щекотно'],['It hurts','больно'],['harder','сильнее'],['softer','мягче']]),
+ M('You ___ drink water after the hammam.',['should','shoulds','should to','must to'],'Повторяем: should + глагол.'),
+ K('На массаже 💆‍♀️','Сыграй диалог: попроси сильнее или мягче, скажи, что щекотно, и поблагодари в конце.',['Could you press a bit harder?','A bit softer, please.','It tickles!','That was amazing, thank you!'])
+]},
+{id:'w4l5',title:'«Have you ever…?»',emoji:'🌏',items:[
+ T('Опыт или конкретная дата?','<p><b>Present perfect</b> — опыт, без даты:</p><p class="ex">I’ve been to Japan.<br>We’ve been on three cruises.<br>Have you ever been to the Maldives?</p><p><b>Past simple</b> — когда именно:</p><p class="ex">We went to Qatar last year.<br>We visited Singapore in 2024.</p>'),
+ I('Новые фразы: про путешествия',[
+  ['Have you ever been to the Maldives?','Ты когда-нибудь была на Мальдивах?',''],
+  ['We’ve been there twice.','Мы были там дважды.',''],
+  ['We went on a cruise last year.','В прошлом году мы ездили в круиз.','go on a cruise'],
+  ['I’ve never tried Turkish coffee.','Я никогда не пробовала турецкий кофе.','']]),
+ M('We ___ to Japan three times.',['have been','went','have gone','were been'],'Опыт без даты → have been.'),
+ M('We ___ to Qatar last year.',['went','have been','have gone','go'],'last year → past simple.'),
+ M('Что ответить?',['No, it’s our first time!','No, I never was.','No, I haven’t went.','No, first time is.'],'It’s our first time — мы здесь впервые.',{chat:C('A new friend at the pool','Have you ever been to Turkey before?')}),
+ B('Мы были в Японии несколько раз.','We’ve been to Japan several times.',['went','in'],['We have been to Japan several times.']),
+ S('Present perfect или past simple?',['Опыт (have been)','Когда (went)'],[['We’ve been to Bahrain.',0],['We visited Singapore in 2024.',1],['I’ve never tried Turkish coffee.',0],['Last summer we went on a cruise.',1],['Have you ever seen the Maldives?',0],['We flew to Seoul two years ago.',1]]),
+ Y('Спроси: «Ты когда-нибудь была в Корее?»',['Have you ever been to Korea?','Have you been to Korea?','Have you ever been to South Korea?']),
+ M('«Zhenya has gone to the bar.» Что это значит? 😄',['Женя ушёл в бар (и он там)','Женя когда-то был в баре','Женя вернулся из бара','Женя никогда не был в баре'],'has gone — ушёл и ещё не вернулся. has been — был и вернулся.'),
+ M('Как спросить, сколько длится массаж?',['How long does the massage take?','How long is massage do?','How much time massage?','How many long massage?'],'Повторяем: How long does it take?'),
+ B('Это лучший отель, в котором мы были.','It’s the best hotel we’ve ever stayed in.',['better','been'],['It is the best hotel we have ever stayed in.']),
+ W('Напиши 2–3 предложения про ваши путешествия: Where have you been? Where did you go last year?','We’ve been to Japan, China and Korea. Last year we went on a cruise to Qatar and Bahrain.')
+]},
+{id:'w4l6',title:'Рассказываем историю',emoji:'📖',items:[
+ T('Как рассказать про отпуск','<p>Past simple + слова-связки + впечатления:</p><p class="ex">First, we landed in Antalya.<br>Then we went to the hotel.<br>It was <b>amazing</b> / <b>relaxing</b> / a bit <b>scary</b>.</p>'),
+ I('Слова-впечатления',[
+  ['relaxing','расслабляющий',''],
+  ['exhausting','выматывающий',''],
+  ['delicious','очень вкусный',''],
+  ['unforgettable','незабываемый','']]),
+ O('Собери историю одного дня в Стамбуле',['First, we landed at Istanbul Airport.','Then we took a taxi to the hotel.','After that, we went to a hammam.','Finally, we had dinner by the sea.']),
+ M('The hammam was so ___. I almost fell asleep.',['relaxing','relaxed','relax','relaxation'],'Хамам (что?) расслабляющий → -ing. А я (кто?) расслабленная → relaxed.'),
+ M('I was so ___ after the excursion.',['tired','tiring','tire','tiresome'],'Я устала → tired. Экскурсия утомительная → tiring.'),
+ M('Что ответить?',['It was amazing! We went to Turkey.','It is amazing! We go Turkey.','Was amazing, we have gone Turkey last week.','Amazing was!'],'Отпуск уже прошёл → was, went.',{chat:C('A friend','How was your holiday?')}),
+ B('Еда была очень вкусной, а море — тёплым.','The food was delicious and the sea was warm.',['were','very']),
+ P('Соедини пары',[['unforgettable','незабываемый'],['exhausting','выматывающий'],['crowded','многолюдный'],['quiet','тихий']]),
+ M('We ___ a taxi from the airport.',['took','taked','have took','take'],'Повторяем: take → took.'),
+ M('Женя после отпуска: «I got sunburned on the first day.»',['Я обгорел в первый же день','Я загорел в первый день','Я купил солнце','Я сгорел от стыда'],'Классика Жени 🦞'),
+ K('История одного дня 🌅','Расскажи историю одного дня в отпуске: Мальдивы, круиз или будущая Турция. Используй First, Then, After that, Finally.',['First, we…','Then we…','After that, …','Finally, … It was unforgettable!']),
+ W('Открытка из Турции 💌 Напиши Луне 2–3 предложения, как будто ты уже там.','Hi Luna! We’re in Antalya. The hotel is amazing and the sea is warm. Zhenya has learned to order a beer politely!')
+]},
+{id:'w4l7',title:'Финал месяца 🎉',emoji:'🏆',boss:true,items:[
+ T('Финал месяца!','<p>Ты прошла аэропорт, отель, аптеку и спа. Последняя проверка — и паспорт заполнен! 🛂</p>'),
+ P('Соедини пары',[['boarding pass','посадочный талон'],['surcharge','доплата'],['over the counter','без рецепта'],['foam massage','пенный массаж']]),
+ M('Что ответить на паспортном контроле?',['Tourism. We’re on holiday.','Purpose is tourism holiday.','I visit purpose.','Holiday is my purpose visit.'],'purpose of your visit — цель визита.',{chat:C('Passport control','What’s the purpose of your visit?')}),
+ M('We ___ been to Turkey before.',['have never','never have','haven’t never','didn’t never'],'Одно отрицание: have never been.'),
+ B('Можно нам столик у окна?','Could we have a table by the window?',['at','on'],['Could we have a table by the window, please?']),
+ M('Take one tablet ___ meals.',['after','later','past','behind'],'after meals — после еды.'),
+ S('Где это говорят?',['✈️ Аэропорт','🏨 Отель','💊 Аптека','🛁 Спа'],[['Which gate is it?',0],['Is the flight delayed?',0],['What time is check-out?',1],['The safe isn’t working.',1],['Do I need a prescription?',2],['May cause drowsiness.',2],['A bit softer, please.',3],['Is it a mixed hammam?',3]]),
+ Y('Переведи: «Мы были на Мальдивах дважды.»',['We’ve been to the Maldives twice.','We have been to the Maldives twice.','We’ve been to the Maldives two times.','We have been to the Maldives two times.']),
+ M('This is the ___ trip we’ve ever had!',['best','better','goodest','most good'],'the best … we’ve ever…'),
+ M('Итог месяца: что теперь умеет Женя, кроме «One more beer»? 😄',['Could I have another beer, please?','Beer more one.','Two beer please again.','Ничего не умеет'],'Женя — молодец! 🍺🎓'),
+ W('Обратная связь для Луны 💬 Что понравилось в этом месяце? Что было сложно? Чего хочется больше?',''),
+ W('Какие темы хочешь в следующем месяце? Например: круиз, ресторан, шопинг, сериалы, разговор с иностранцами на пляже…','')
+]}
+]}
+]};
+
+</script>
+<script>
+{
+// ═════════ storage
+const KEY='irina-english-v1';
+const fresh=()=>({v:1,name:'Ирина',onboarded:false,goal:1,shells:0,done:{},days:{},frozen:[],freezes:0,best:0,items:{},ratings:{},writes:{},speaks:{},tg:'',time:0,lastSeen:'',words:{},mine:[],rec:{}});
+const TG_DEFAULT='https://t.me/+pJeDc1i4bnpmZmNi';
+let S=fresh();
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(fresh(),JSON.parse(raw));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const dkey=(d=new Date())=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());};
+const addDays=(k,n)=>{const [y,m,d]=k.split('-').map(Number);const x=new Date(y,m-1,d+n);return dkey(x);};
+const toast=(t)=>{const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600);};
+const GRADED=['mc','build','type','match','sort','order'];
+
+// ═════════ course index
+const LESSONS=[];COURSE.weeks.forEach((w,wi)=>w.lessons.forEach((l,li)=>{l.items.forEach((it,ii)=>it.id=l.id+'-'+ii);LESSONS.push(Object.assign(l,{week:w,wi,li,idx:LESSONS.length}));}));
+const byId=id=>LESSONS.find(l=>l.id===id);
+const unlocked=i=>i===0||!!S.done[LESSONS[i-1].id];
+const curIdx=()=>{const i=LESSONS.findIndex(l=>!S.done[l.id]);return i<0?LESSONS.length:i;};
+const CAN_EMBED=location.protocol.startsWith('http')&&!/claude|anthropic|claudeusercontent/.test(location.hostname);
+
+// ═════════ streak
+const active=k=>(S.days[k]||0)>0||S.frozen.includes(k);
+function streak(){let k=dkey(),n=0;if(!active(k))k=addDays(k,-1);while(active(k)){n++;k=addDays(k,-1);}return n;}
+function checkFreeze(){const t=dkey(),y=addDays(t,-1),yy=addDays(t,-2);if(!active(t)&&!active(y)&&active(yy)&&S.freezes>0){S.frozen.push(y);S.freezes--;save();setTimeout(()=>toast('❄️ Заморозка спасла твою серию за вчера!'),600);}}
+checkFreeze();
+const todayCount=()=>S.days[dkey()]||0;
+
+// ═════════ helpers for answers
+const CONTR={"i'm":"i am","it's":"it is","don't":"do not","isn't":"is not","i'd":"i would","we'd":"we would","we've":"we have","i've":"i have","can't":"can not","cannot":"can not","there's":"there is","what's":"what is","doesn't":"does not","aren't":"are not","you're":"you are","we're":"we are","haven't":"have not","let's":"let us","here's":"here is","where's":"where is","shouldn't":"should not","wouldn't":"would not","they're":"they are","that's":"that is","didn't":"did not","won't":"will not","he's":"he is","she's":"she is","i'll":"i will","you've":"you have","centre":"center"};
+function norm(s){s=String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/\./g,'').replace(/-/g,' ').replace(/[^a-z0-9'а-яё\s]/g,' ');return s.split(/\s+/).filter(Boolean).map(t=>CONTR[t]||t).join(' ');}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
+function grade(input,answers){const x=norm(input);let best=99;for(const a of answers){const y=norm(a);if(x===y)return 'ok';best=Math.min(best,lev(x,y));}const L=x.length;if((L>=6&&best<=1)||(L>=18&&best<=2))return 'typo';return 'bad';}
+function stat(id,ok){const r=S.items[id]||(S.items[id]={r:0,w:0,last:''});ok?r.r++:r.w++;r.last=dkey();}
+
+// ═════════ review pool
+function pool(excludeLesson){const out=[];LESSONS.forEach(l=>{if(!S.done[l.id]||l.id===excludeLesson)return;l.items.forEach(it=>{if(GRADED.includes(it.t)&&!it.vid&&!it.chatOnly){const st=S.items[it.id]||{r:0,w:0,last:''};const age=st.last?Math.min(14,(Date.now()-new Date(st.last).getTime())/864e5):7;const wgt=1+st.w*3-Math.min(st.r,3)*0.5+age*0.4;out.push({it,l,wgt:Math.max(.3,wgt)});}});});return out;}
+function pick(list,n){const res=[];list=list.slice();while(res.length<n&&list.length){const tot=list.reduce((a,b)=>a+b.wgt,0);let r=Math.random()*tot,i=0;for(;i<list.length;i++){r-=list[i].wgt;if(r<=0)break;}res.push(list.splice(Math.min(i,list.length-1),1)[0]);}return res;}
+
+// ═════════ UI: home
+let tab='path';
+function topbar(){const st=streak(),g=Math.min(todayCount(),S.goal),pct=g/S.goal;const C=2*Math.PI*14;
+ return `<div class="top"><div class="pill flame" title="Серия дней">🔥 <b>${st}</b></div><div class="pill" title="Ракушки">🐚 ${S.shells}</div>${S.freezes?`<div class="pill" title="Заморозка серии">❄️ ${S.freezes}</div>`:''}<div class="sp"></div>
+ <svg class="goal" viewBox="0 0 34 34" role="img" aria-label="Цель дня ${g} из ${S.goal}"><circle cx="17" cy="17" r="14" fill="#fff" stroke="#e3e9e4" stroke-width="4"/><circle cx="17" cy="17" r="14" fill="none" stroke="${pct>=1?'#ff8a65':'#13a3ad'}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 17 17)"/><text x="17" y="21" text-anchor="middle" font-size="12" font-weight="800" fill="#0b3a44">${pct>=1?'✓':g}</text></svg></div>`;}
+function tabs(){return `<nav class="tabs"><button class="${tab==='path'?'on':''}" data-tab="path"><span>🗺️</span>Путь</button><button class="${tab==='practice'?'on':''}" data-tab="practice"><span>🎯</span>Практика</button><button class="${tab==='words'?'on':''}" data-tab="words"><span>📒</span>Слова</button><button class="${tab==='passport'?'on':''}" data-tab="passport"><span>🛂</span>Паспорт</button></nav>`;}
+const OFFS=[0,62,92,62,0,-62,-92];
+function home(){
+ const ci=curIdx();const st=streak();
+ const greet=todayCount()>=S.goal?'Цель дня выполнена! Можно ещё — если хочется 🌊':(st?`Серия ${st} ${plural(st,'день','дня','дней')} — не теряй её сегодня!`:'Начнём? Один урок — 5 минут.');
+ let h=topbar()+`<div class="hello"><div class="hand">Hi, ${esc(S.name)}!</div><h1>Рейс в Турцию ✈️</h1><p class="muted small" style="margin:6px 0 0">${greet}</p></div>`;
+ COURSE.weeks.forEach((w,wi)=>{const ls=LESSONS.filter(l=>l.week===w);const d=ls.filter(l=>S.done[l.id]).length;
+  h+=`<section class="week w${wi+1}"><div class="em">${w.emoji}</div><div style="flex:1"><h2>Неделя ${wi+1}. ${esc(w.title)}</h2><p>${esc(w.sub)}</p><div class="prog"><i style="width:${d/ls.length*100}%"></i></div></div>${d===ls.length?`<div class="stampmini">${w.stamp}</div>`:''}</section><div class="path">`;
+  ls.forEach((l,k)=>{const off=OFFS[k%OFFS.length];const done=S.done[l.id];const cur=l.idx===ci;const lock=!unlocked(l.idx);
+   const cls=['node',done?'done':'',cur?'cur':'',lock&&!cur?'lock':'',l.boss?'boss':'',off<0?'':'right'].join(' ');
+   const acc=done?done.best:0;const stars=done?('★'.repeat(acc>=90?3:acc>=70?2:1)):'';
+   h+=`<button class="${cls}" style="transform:translateX(${off}px)" data-lesson="${l.idx}" aria-label="${esc(l.title)}">${cur?'<span class="bubble">СТАРТ</span>':''}${lock&&!cur?'🔒':done?'✓':l.emoji}<span class="lbl">${esc(l.title)}</span>${stars?`<span class="stars" style="color:#ff8a65">${stars}</span>`:''}</button>`;});
+  h+='</div>';});
+ h+=`<div class="more"><div style="font-size:34px">🧳</div><div style="flex:1"><h3>Следующий месяц</h3><p>Луна соберёт новый маршрут по твоим отзывам. Не забудь отправить отчёт в «Паспорте».</p></div></div>`;
+ return h+tabs();}
+function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1===1)return a;return c;}
+function practice(){const p=pool();const done=Object.keys(S.done).length;
+ const hard=Object.entries(S.items).filter(([,v])=>v.w>v.r).length;
+ return topbar()+`<div class="page"><h1 style="font-size:24px;margin:10px 0 6px">Практика 🎯</h1><p class="muted">Повторение всего, что ты уже прошла. Чаще попадаются места, где были ошибки. Можно проходить сколько угодно раз — каждый раз новый набор.</p>
+ <div class="stats"><div class="stat"><b>${p.length}</b><span>заданий в копилке</span></div><div class="stat"><b>${hard}</b><span>трудных мест</span></div><div class="stat"><b>${done}</b><span>уроков пройдено</span></div></div>
+ ${p.length?`<button class="btn coral" id="go-practice">Начать практику · 5 мин</button><div style="height:12px"></div><button class="btn ghost" id="go-hard"${hard?'':' disabled'}>Только трудные места</button>`:`<div class="card center"><div class="big">🌱</div><p>Пройди первый урок — и здесь появятся задания для повторения.</p></div>`}</div>`+tabs();}
+function passport(){const total=LESSONS.length,d=Object.keys(S.done).length;const words=LESSONS.filter(l=>S.done[l.id]).reduce((a,l)=>a+l.items.filter(i=>i.t==='intro').reduce((x,i)=>x+i.cards.length,0),0);
+ const accs=Object.values(S.done).map(x=>x.last);const acc=accs.length?Math.round(accs.reduce((a,b)=>a+b,0)/accs.length):0;
+ let h=topbar()+`<div class="page"><div class="passport"><div class="t">PASSPORT · ПАСПОРТ</div><h2>${esc(S.name)}</h2><div style="opacity:.85">English traveller · с ${S.started?esc(S.started.split('-').reverse().join('.')):'сегодня'}</div><div class="crest">🌴</div>
+ <div class="stats" style="margin-bottom:0"><div class="stat" style="background:rgba(255,255,255,.12)"><b>${d}/${total}</b><span style="color:#cfeeee">уроков</span></div><div class="stat" style="background:rgba(255,255,255,.12)"><b>${Math.max(S.best,streak())}</b><span style="color:#cfeeee">рекорд серии</span></div><div class="stat" style="background:rgba(255,255,255,.12)"><b>${words}</b><span style="color:#cfeeee">фраз</span></div></div></div>
+ <h3 style="font-size:17px;margin:20px 0 4px">Штампы месяца</h3><div class="stamps">`;
+ COURSE.weeks.forEach(w=>{const full=w.lessons.every(l=>S.done[l.id]);h+=`<div class="stamp ${full?'':'empty'}"><div class="s"><b>${w.stamp}</b><span>${esc(w.stampName)}</span><span>${full?'✓ VISITED':w.emoji}</span></div></div>`;});
+ h+=`</div><h3 style="font-size:17px;margin:20px 0 10px">Для Луны</h3><div class="list">
+ <button class="item" id="send-report"><span>📤</span><div><b>Отправить отчёт Луне</b><small>Прогресс, ошибки и твои ответы — в Telegram</small></div></button>
+ <button class="item" id="copy-report"><span>📋</span><div><b>Скопировать отчёт</b><small>Если Telegram не открылся</small></div></button>
+ <button class="item" id="backup"><span>💾</span><div><b>Резервная копия прогресса</b><small>Сохранить или восстановить</small></div></button>
+ <button class="item" id="install"><span>📲</span><div><b>Как поставить на экран iPhone</b><small>Чтобы курс открывался как приложение</small></div></button>
+ <button class="item" id="settings"><span>⚙️</span><div><b>Настройки</b><small>Цель дня: ${S.goal} ${plural(S.goal,'урок','урока','уроков')} · Telegram-канал</small></div></button></div>
+ <p class="muted small center" style="margin-top:20px">Сделано с любовью Луной 💛 · средняя точность ${acc}%</p></div>`;
+ return h+tabs();}
+function render(){app.innerHTML=tab==='path'?home():tab==='practice'?practice():tab==='words'?wordsTab():passport();bindHome();if(tab==='words')bindWords();}
+function bindHome(){
+ app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();scrollTo(0,0);});
+ app.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lesson;if(!unlocked(i)){b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);toast('Сначала пройди предыдущий урок 🔒');return;}startLesson(LESSONS[i]);});
+ const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f;};
+ on('go-practice',()=>startPractice(false));on('go-hard',()=>startPractice(true));
+ on('send-report',sendReport);on('copy-report',()=>copyText(report(),'Отчёт скопирован — вставь его в Telegram Луне'));
+ on('backup',backupSheet);on('install',()=>sheet(installHTML()+'<button class="btn" data-close>Понятно</button>'));on('settings',settingsSheet);
+ if(tab==='path'){const c=app.querySelector('.node.cur');if(c&&!render.scrolled){render.scrolled=1;setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),200);}}
+}
+
+// ═════════ sheets / modals
+function sheet(html,onMount){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet" role="dialog">${html}</div>`;document.body.append(m);m.onclick=e=>{if(e.target===m||e.target.closest('[data-close]'))m.remove();};onMount&&onMount(m);return m;}
+function copyText(t,msg){const done=()=>toast(msg||'Скопировано');try{navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done));}catch(e){fallbackCopy(t,done);}}
+function fallbackCopy(t,done){sheet(`<h3>Скопируй вручную</h3><p class="muted small">Нажми на текст, выдели всё и скопируй.</p><textarea rows="10" readonly>${esc(t)}</textarea><div style="height:12px"></div><button class="btn" data-close>Готово</button>`,m=>{const ta=m.querySelector('textarea');ta.focus();ta.select();});}
+function installHTML(){return `<h3>📲 Курс на экране iPhone</h3><p class="muted small">Так прогресс надёжно хранится в телефоне, и курс открывается одним нажатием — как Duolingo.</p><ol class="steps"><li>Открой эту ссылку в <b>Safari</b> (не в Telegram).</li><li>Нажми кнопку <b>«Поделиться»</b> — квадрат со стрелкой вверх внизу экрана.</li><li>Пролистай и выбери <b>«На экран „Домой“»</b>, затем <b>«Добавить»</b>.</li><li>Теперь открывай курс с иконки на экране.</li></ol><p class="muted small">Видео не грузится? Включи VPN 🔐 (DefaultVPN), который настроила Луна.</p>`;}
+function settingsSheet(){sheet(`<h3>⚙️ Настройки</h3><p class="small" style="margin:12px 0 6px"><b>Цель дня</b></p><div class="row">${[1,2,3].map(n=>`<button class="btn ${S.goal===n?'':'ghost'}" data-goal="${n}">${n} ${plural(n,'урок','урока','уроков')}</button>`).join('')}</div><p class="small" style="margin:18px 0 6px"><b>Ссылка на Telegram-канал для голосовых</b></p><input type="text" id="tg" placeholder="https://t.me/…" value="${esc(S.tg||TG_DEFAULT)}"><p class="small" style="margin:18px 0 6px"><b>Имя</b></p><input type="text" id="nm" value="${esc(S.name)}"><div style="height:16px"></div><button class="btn" id="sv">Сохранить</button>`,m=>{
+ m.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.goal;m.querySelectorAll('[data-goal]').forEach(x=>x.classList.toggle('ghost',x!==b));});
+ m.querySelector('#sv').onclick=()=>{const v=m.querySelector('#tg').value.trim();S.tg=/^https:\/\/t\.me\//.test(v)?v:(v?'':S.tg);if(v&&!S.tg)toast('Ссылка должна начинаться с https://t.me/');S.name=m.querySelector('#nm').value.trim()||'Ирина';save();m.remove();render();};});}
+function backupSheet(){const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));sheet(`<h3>💾 Резервная копия</h3><p class="muted small">Прогресс хранится в этом телефоне. Для подстраховки скопируй код и отправь Луне — с ним всё можно восстановить даже на новом телефоне.</p><button class="btn" id="cp">Скопировать код</button><p class="small" style="margin:18px 0 6px"><b>Восстановить из кода</b></p><textarea id="rc" rows="3" placeholder="Вставь код сюда"></textarea><div style="height:10px"></div><button class="btn ghost" id="rs">Восстановить</button>`,m=>{
+ m.querySelector('#cp').onclick=()=>copyText(code,'Код скопирован 💾');
+ m.querySelector('#rs').onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob(m.querySelector('#rc').value.trim()))));if(!o||o.v!==1)throw 0;S=Object.assign(fresh(),o);save();m.remove();render();toast('Прогресс восстановлен ✓');}catch(e){toast('Код не подошёл — проверь, что скопирован целиком');}};});}
+
+// ═════════ report
+function report(){const L=[];const st=streak();const d=Object.keys(S.done).length;
+ L.push(`🌴 ${S.name} · English · отчёт ${dkey().split('-').reverse().join('.')}`);
+ L.push(`🔥 Серия: ${st} дн. (рекорд ${Math.max(S.best,st)}) · 🐚 ${S.shells} · ❄️ ${S.freezes}`);
+ L.push(`📚 Уроков: ${d}/${LESSONS.length} · время в курсе ≈ ${Math.round(S.time/60)} мин · активных дней: ${Object.keys(S.days).length}`);
+ L.push('');L.push('По урокам:');
+ LESSONS.forEach(l=>{const x=S.done[l.id];if(!x)return;const r=S.ratings[l.id];L.push(`✅ ${l.title} — ${x.last}% (лучший ${x.best}%, раз: ${x.times})${r?' '+r.r:''}${r&&r.c?' «'+r.c+'»':''}`);});
+ const hard=Object.entries(S.items).filter(([,v])=>v.w>0).sort((a,b)=>b[1].w-a[1].w).slice(0,8);
+ if(hard.length){L.push('');L.push('Трудные места:');hard.forEach(([id,v])=>{const it=findItem(id);if(it)L.push(`• ${shortItem(it)} — ошибок ${v.w}, верно ${v.r}`);});}
+ const sp=Object.keys(S.speaks);if(sp.length){L.push('');L.push(`🎙️ Голосовые отправлены: ${sp.length} (${sp.map(id=>(findItem(id)||{}).title).filter(Boolean).join(', ')})`);}
+ const AW=allWords();L.push('');L.push(`📒 Слов в копилке: ${AW.length}, выучено: ${AW.filter(w=>wp(w.id).box>=4).length} · рекорды: блиц ${S.rec.blitz||0}, пары ${S.rec.pairs||0}`);if(S.mine.length){L.push('Слова, которые она добавила сама:');S.mine.forEach(w=>L.push(`• ${w.en} — ${w.ru}${w.note?' ('+w.note+')':''}`));}
+ const ws=Object.entries(S.writes);if(ws.length){L.push('');L.push('✍️ Её ответы:');ws.forEach(([id,t])=>{const it=findItem(id);L.push(`— ${it?it.q.slice(0,60):id}${it&&it.q.length>60?'…':''}\n   ${t}`);});}
+ return L.join('\n');}
+function findItem(id){const lid=id.split('-')[0];const l=byId(lid);return l?l.items.find(i=>i.id===id):null;}
+function shortItem(it){return it.t==='build'?it.ru:it.t==='match'?it.pairs.map(p=>p[0]).join(', '):it.t==='sort'||it.t==='order'?it.q:(it.q||'').replace(/<[^>]+>/g,'').slice(0,70);}
+function sendReport(){const t=report();const short=t.length>3200?t.slice(0,3200)+'\n…(полный отчёт — кнопкой «Скопировать»)':t;const url='https://t.me/share/url?url='+encodeURIComponent('🌴')+'&text='+encodeURIComponent(short);
+ sheet(`<h3>📤 Отчёт для Луны</h3><p class="muted small">Откроется Telegram — выбери Луну или ваш канал и отправь.</p><a class="btn" style="text-align:center;text-decoration:none" href="${url}" target="_blank" rel="noopener">Открыть Telegram</a><div style="height:10px"></div><button class="btn ghost" id="cpr">Скопировать текст</button><details style="margin-top:14px"><summary class="small muted">Посмотреть отчёт</summary><pre style="white-space:pre-wrap;font:13px Manrope">${esc(t)}</pre></details>`,m=>{m.querySelector('#cpr').onclick=()=>copyText(t,'Отчёт скопирован');});}
+
+// ═════════ lesson player
+let R=null;
+function startLesson(l){const q=[];const p=pick(pool(l.id),l.idx>0&&!l.boss?2:0);
+ if(p.length)q.push({it:{t:'tip',title:'Разминка 🔁',html:'<p>Сначала два задания из прошлых уроков — чтобы не забывалось.</p>',id:'warm'},warm:true});
+ p.forEach(x=>q.push({it:x.it,rev:true}));l.items.forEach(it=>q.push({it}));
+ R={l,q,i:0,ok:0,bad:0,graded:0,t0:Date.now(),retry:new Set(),practice:false};open();}
+function startPractice(hardOnly){let p=pool();if(hardOnly)p=p.filter(x=>{const s=S.items[x.it.id];return s&&s.w>s.r;});const ch=pick(p,10);if(!ch.length){toast('Пока нечего повторять');return;}
+ R={l:{id:'practice',title:hardOnly?'Трудные места':'Практика'},q:ch.map(x=>({it:x.it,rev:true})),i:0,ok:0,bad:0,graded:0,t0:Date.now(),retry:new Set(),practice:true};open();}
+let P=null;
+function open(){P=document.createElement('div');P.className='player';document.body.append(P);document.body.style.overflow='hidden';step();}
+function close(){P&&P.remove();P=null;document.body.style.overflow='';R=null;render();}
+function step(){const cur=R.q[R.i];if(!cur){return finish();}
+ const pct=R.i/R.q.length*100;
+ P.innerHTML=`<div class="ptop"><button class="x" aria-label="Выйти" id="px">✕</button><div class="bar"><i style="width:${pct}%"></i></div></div><div class="pbody" id="pb"></div><div class="pfoot" id="pf"></div>`;
+ P.querySelector('#px').onclick=()=>{sheet(`<h3>Выйти из урока?</h3><p class="muted">Прогресс этого урока не сохранится, но всё пройденное раньше останется.</p><div class="row"><button class="btn ghost" data-close>Остаться</button><button class="btn coral" id="qx">Выйти</button></div>`,m=>m.querySelector('#qx').onclick=()=>{m.remove();close();});};
+ const body=P.querySelector('#pb'),foot=P.querySelector('#pf');
+ const it=cur.it;const tag=cur.rev?'<div class="kind">🔁 ПОВТОРЕНИЕ</div>':'';
+ (EX[it.t]||EX.tip)(it,body,foot,tag,cur);}
+function next(){R.i++;step();}
+function footBtn(foot,label,cls,fn,disabled){foot.className='pfoot';foot.innerHTML=`<button class="btn ${cls||''}" id="fbtn" ${disabled?'disabled':''}>${label}</button>`;const b=foot.querySelector('#fbtn');b.onclick=fn;return b;}
+function verdict(foot,res,cur,correctText,ex){const ok=res!=='bad';const it=cur.it;
+ R.graded++;ok?R.ok++:R.bad++;stat(it.id,ok);
+ if(!ok&&!R.retry.has(it.id)&&['mc','build','type'].includes(it.t)){R.retry.add(it.id);R.q.push({it,rev:cur.rev,again:true});}
+ const praise=['Отлично! 🌴','Супер! 🐚','Да! 🌊','Верно! ☀️','Прекрасно! 🐠'];
+ foot.className='pfoot '+(ok?'ok':'bad');
+ foot.innerHTML=`<div class="fb"><b>${ok?(res==='typo'?'Почти! Небольшая опечатка 👌':praise[Math.floor(Math.random()*praise.length)]):'Не совсем 🙈'}</b>${(!ok||res==='typo')&&correctText?`<p>Правильно: <b>${esc(correctText)}</b></p>`:''}${ex?`<p class="small">${esc(ex)}</p>`:''}${!ok&&R.retry.has(it.id)&&['mc','build','type'].includes(it.t)?'<p class="small muted">Это задание вернётся в конце урока.</p>':''}</div><button class="btn ${ok?'ok':'bad'}" id="fbtn">Дальше</button>`;
+ foot.querySelector('#fbtn').onclick=next;foot.querySelector('#fbtn').focus();}
+const AVA={'Check-in agent':'🧑‍✈️','Security officer':'👮','Flight attendant':'💁‍♀️','Cashier':'💱','Taxi driver':'🚕','Receptionist':'🛎️','Reception':'📞','Waiter':'🍽️','Pharmacist':'💊','Shop assistant':'💄','Spa receptionist':'🧖‍♀️','Therapist':'💆‍♀️','A new friend at the pool':'🏊‍♀️','A friend':'👩','Passport control':'🛂'};
+const EX={
+ tip(it,b,f,tag){b.innerHTML=`${tag}<div class="kind">💡 ЛУНА ПОДСКАЗЫВАЕТ</div><h2 style="font-size:22px;margin:4px 0 14px">${esc(it.title)}</h2><div class="tip">${it.html}</div>`;footBtn(f,'Понятно','',next);},
+ intro(it,b,f){b.innerHTML=`<div class="kind">✨ НОВЫЕ ФРАЗЫ</div><h2 style="font-size:22px;margin:4px 0 14px">${esc(it.title)}</h2>${it.cards.map(c=>`<div class="intro-card"><div class="en">${esc(c[0])}</div><div class="r">${esc(c[1])}</div>${c[2]?`<div class="n">${esc(c[2])}</div>`:''}</div>`).join('')}<p class="muted small">Прочитай вслух каждую фразу 2 раза. Дальше будем их тренировать.</p>`;footBtn(f,'Запомнила, дальше','',next);},
+ mc(it,b,f,tag,cur){const opts=shuffle(it.o.map((t,k)=>({t,k})));let sel=null;
+  const q=esc(it.q).replace('___','<span class="blank" id="bl">&nbsp;&nbsp;&nbsp;</span>');
+  b.innerHTML=`${tag}${it.vid?'<div class="kind">📺 ПО ВИДЕО</div>':''}${it.chat?`<div class="chat"><div class="ava">${AVA[it.chat.who]||'🙂'}</div><div class="say"><small>${esc(it.chat.who)}</small>${esc(it.chat.say)}</div></div>`:''}<p class="q">${q}</p><div class="opts">${opts.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o.t)}</button>`).join('')}</div>`;
+  const btn=footBtn(f,'Проверить','',()=>{if(sel===null)return;const o=opts[sel];const ok=o.k===0;b.querySelectorAll('.opt').forEach((e,j)=>{e.disabled=true;if(opts[j].k===0)e.classList.add('right');else if(j===sel)e.classList.add('wrong');});verdict(f,ok?'ok':'bad',cur,it.o[0],it.ex);},true);
+  b.querySelectorAll('.opt').forEach(e=>e.onclick=()=>{sel=+e.dataset.j;b.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===e));const bl=b.querySelector('#bl');if(bl)bl.textContent=opts[sel].t;btn.disabled=false;});},
+ build(it,b,f,tag,cur){const words=it.a.split(' ');const tiles=shuffle(words.concat(it.extra||[]).map((w,k)=>({w,k})));const chosen=[];
+  b.innerHTML=`${tag}<div class="kind">🧩 СОБЕРИ ФРАЗУ</div><div class="ru">${esc(it.ru)}</div><div class="answer" id="ans"></div><div class="tiles" id="tl"></div>`;
+  const draw=()=>{b.querySelector('#ans').innerHTML=chosen.map((t,j)=>`<button class="tile" data-a="${j}">${esc(t.w)}</button>`).join('');b.querySelector('#tl').innerHTML=tiles.map((t,j)=>`<button class="tile ${chosen.includes(t)?'ghost':''}" data-t="${j}">${esc(t.w)}</button>`).join('');
+   b.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{const t=tiles[+e.dataset.t];if(!chosen.includes(t)){chosen.push(t);draw();}});
+   b.querySelectorAll('[data-a]').forEach(e=>e.onclick=()=>{chosen.splice(+e.dataset.a,1);draw();});btn.disabled=!chosen.length;};
+  const btn=footBtn(f,'Проверить','',()=>{const s=chosen.map(t=>t.w).join(' ');const r=norm(s)===norm(it.a)||(it.alt||[]).some(a=>norm(a)===norm(s))?'ok':'bad';b.querySelectorAll('.tile').forEach(e=>e.disabled=true);verdict(f,r,cur,it.a,it.ex);},true);draw();},
+ type(it,b,f,tag,cur){b.innerHTML=`${tag}<div class="kind">⌨️ НАПИШИ ПО-АНГЛИЙСКИ</div><p class="q">${esc(it.q)}</p><textarea id="ta" rows="3" autocapitalize="sentences" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Пиши здесь…"></textarea>`;
+  const ta=b.querySelector('#ta');const btn=footBtn(f,'Проверить','',()=>{if(!ta.value.trim())return;ta.disabled=true;verdict(f,grade(ta.value,it.a),cur,it.a[0],it.ex);},true);ta.oninput=()=>btn.disabled=!ta.value.trim();},
+ match(it,b,f,tag,cur){const L=shuffle(it.pairs.map((p,k)=>({t:p[0],k}))),Rr=shuffle(it.pairs.map((p,k)=>({t:p[1],k})));let a=null,c=null,left=it.pairs.length,miss=0;
+  b.innerHTML=`${tag}<div class="kind">🔗 НАЙДИ ПАРЫ</div><p class="q">${esc(it.q||'Соедини пары')}</p><div class="match"><div class="col">${L.map((x,j)=>`<button class="m" data-l="${j}">${esc(x.t)}</button>`).join('')}</div><div class="col">${Rr.map((x,j)=>`<button class="m" data-r="${j}">${esc(x.t)}</button>`).join('')}</div></div>`;
+  footBtn(f,'Найди все пары','',()=>{},true);
+  const tryM=()=>{if(a===null||c===null)return;const el=b.querySelector(`[data-l="${a}"]`),er=b.querySelector(`[data-r="${c}"]`);if(L[a].k===Rr[c].k){el.className='m done';er.className='m done';el.disabled=er.disabled=true;left--;if(!left){verdict(f,miss<=1?'ok':'bad',cur,'',miss?`Ошибок: ${miss}`:'');}}else{miss++;[el,er].forEach(e=>{e.classList.remove('sel');e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),400);});}a=c=null;};
+  b.querySelectorAll('[data-l]').forEach(e=>e.onclick=()=>{a=+e.dataset.l;b.querySelectorAll('[data-l]').forEach(x=>x.classList.toggle('sel',x===e&&!x.disabled));tryM();});
+  b.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{c=+e.dataset.r;b.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('sel',x===e&&!x.disabled));tryM();});},
+ sort(it,b,f,tag,cur){const items=shuffle(it.items);let i=0,miss=0;const placed=it.boxes.map(()=>[]);
+  const draw=()=>{const x=items[i];b.innerHTML=`${tag}<div class="kind">🗂️ РАЗЛОЖИ ПО КОРОБКАМ</div><p class="q">${esc(it.q)}</p><div class="sortcur">${x?`<span class="tile" id="cur">${esc(x[0])}</span>`:'<span class="muted">Готово! ✓</span>'}</div><div class="boxes" style="grid-template-columns:repeat(${it.boxes.length>3?2:it.boxes.length},minmax(0,1fr))">${it.boxes.map((bx,j)=>`<button class="box" data-b="${j}"><h4>${esc(bx)}</h4>${placed[j].map(p=>`<span class="chip">${esc(p)}</span>`).join('')}</button>`).join('')}</div>`;
+   b.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{const x=items[i];if(!x)return;if(+e.dataset.b===x[1]){placed[x[1]].push(x[0]);i++;draw();if(i===items.length)verdict(f,miss<=1?'ok':'bad',cur,'',miss?`Ошибок: ${miss}`:'');}else{miss++;const c=b.querySelector('#cur');c.classList.add('shake');e.classList.add('shake');setTimeout(()=>{c.classList.remove('shake');e.classList.remove('shake');},400);}});};
+  footBtn(f,'Разложи все карточки','',()=>{},true);draw();},
+ order(it,b,f,tag,cur){const items=shuffle(it.items.map((t,k)=>({t,k})));let n=0,miss=0;
+  b.innerHTML=`${tag}<div class="kind">🔢 ПО ПОРЯДКУ</div><p class="q">${esc(it.q)}</p><div class="opts" id="done" style="margin-bottom:14px"></div><div class="opts" id="left">${items.map((x,j)=>`<button class="opt" data-o="${j}">${esc(x.t)}</button>`).join('')}</div>`;
+  footBtn(f,'Нажимай по порядку','',()=>{},true);
+  b.querySelectorAll('[data-o]').forEach(e=>e.onclick=()=>{const x=items[+e.dataset.o];if(x.k===n){n++;e.classList.add('right');e.disabled=true;b.querySelector('#done').append(e);e.insertAdjacentText('afterbegin',n+'. ');if(n===items.length)verdict(f,miss<=1?'ok':'bad',cur,'',miss?`Ошибок: ${miss}`:'');}else{miss++;e.classList.add('shake','wrong');setTimeout(()=>e.classList.remove('shake','wrong'),450);}});},
+ video(it,b,f){const meta=VIDEOS[it.v]||{};const mm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');const link=`https://www.youtube.com/watch?v=${it.v}&t=${it.s}s`;
+  b.innerHTML=`<div class="kind">📺 СМОТРИМ</div><h2 style="font-size:21px;margin:4px 0 6px">${esc(it.title)}</h2><p style="margin:0 0 14px">${esc(it.task)}</p>
+  <div class="tv"><div class="scr" id="scr"><button class="play" id="pl">▶ Смотреть ${mm(it.s)}–${mm(it.e)}</button></div><div class="brand">${esc(meta.ch||'YouTube')}</div><div class="knobs"><i></i><i></i></div></div>
+  <p class="small muted" style="margin:10px 2px 0">Канал <b>${esc(meta.ch||'')}</b> · «${esc(meta.title||'')}». Смотри только кусочек ${mm(it.s)}–${mm(it.e)}. ${CAN_EMBED?'':'Видео откроется в YouTube — потом вернись сюда.'} Не грузится? Включи VPN 🔐</p>
+  <p class="small" style="margin:14px 2px 0"><b>Субтитры</b> — сначала послушай, потом нажимай на строчку, чтобы проверить себя:</p>
+  <div class="caps">${it.lines.map(l=>`<button class="cap blur"><span>${esc(l)}</span></button>`).join('')}</div>`;
+  b.querySelectorAll('.cap').forEach(c=>c.onclick=()=>c.classList.toggle('blur'));
+  const pl=b.querySelector('#pl');
+  if(CAN_EMBED){pl.onclick=()=>{b.querySelector('#scr').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${it.v}?start=${it.s}&end=${it.e}&autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(it.title)}"></iframe>`;};}
+  else{const a=document.createElement('a');a.className='play';a.href=link;a.target='_blank';a.rel='noopener';a.style.textDecoration='none';a.textContent=pl.textContent;pl.replaceWith(a);}
+  footBtn(f,'Посмотрела ✓','',next);},
+ speak(it,b,f){const tg=S.tg||TG_DEFAULT;b.innerHTML=`<div class="kind">🎙️ ГОЛОСОВОЕ ЛУНЕ</div><h2 style="font-size:21px;margin:4px 0 12px">${esc(it.title)}</h2><div class="speak"><p style="margin:0;font-weight:700">${esc(it.prompt)}</p><p class="small muted" style="margin:10px 0 0">Можно подглядывать:</p><div class="helps">${it.help.map(h=>`<div>${esc(h)}</div>`).join('')}</div><a class="btn ghost" style="text-align:center;text-decoration:none" href="${esc(tg)}" target="_blank" rel="noopener">Открыть нашу группу в Telegram</a><p class="small muted" style="margin:10px 0 0">Запиши голосовое 30–60 секунд. Ошибаться можно — Луна послушает и ответит 💛</p></div>`;
+  f.className='pfoot';f.innerHTML=`<div class="row"><button class="btn ghost" id="sk">Позже</button><button class="btn coral" id="sd">Отправила ✓</button></div>`;
+  f.querySelector('#sk').onclick=next;f.querySelector('#sd').onclick=()=>{S.speaks[it.id]=dkey();save();next();};},
+ write(it,b,f){const prev=S.writes[it.id]||'';b.innerHTML=`<div class="kind">✍️ НАПИШИ СВОЁ</div><p class="q">${esc(it.q)}</p><textarea id="wt" rows="5" autocapitalize="sentences" placeholder="Пиши по-английски (или по-русски, если это отзыв)…">${esc(prev)}</textarea><p class="small muted">Это не проверяется автоматически — ответ уйдёт Луне в отчёте.</p><div id="md"></div>`;
+  const ta=b.querySelector('#wt');const btn=footBtn(f,'Сохранить','',()=>{S.writes[it.id]=ta.value.trim();save();if(it.model){b.querySelector('#md').innerHTML=`<div class="model"><b>Пример от Луны:</b><br>${esc(it.model)}</div>`;}f.className='pfoot ok';f.innerHTML=`<div class="fb"><b>Сохранено ✓</b></div><button class="btn ok" id="fbtn">Дальше</button>`;f.querySelector('#fbtn').onclick=next;},!prev);
+  ta.oninput=()=>btn.disabled=!ta.value.trim();
+  f.insertAdjacentHTML('afterbegin','');}
+};
+function finish(){const secs=Math.round((Date.now()-R.t0)/1000);const acc=R.graded?Math.round(R.ok/Math.max(1,R.ok+R.bad)*100):100;const k=dkey();
+ const firstToday=!todayCount();S.days[k]=(S.days[k]||0)+1;S.time+=secs;if(!S.started)S.started=k;
+ let gain=R.practice?5:10;if(acc===100)gain+=5;S.shells+=gain;
+ if(!R.practice){const d=S.done[R.l.id]||{best:0,times:0};d.best=Math.max(d.best,acc);d.last=acc;d.times++;d.date=k;S.done[R.l.id]=d;}
+ const st=streak();if(st>S.best)S.best=st;let froze='';if(firstToday&&st>0&&st%7===0&&S.freezes<2){S.freezes++;froze='❄️ +1 заморозка серии за неделю без пропусков!';}
+ save();const goalHit=todayCount()===S.goal;
+ const weekDone=!R.practice&&R.l.week&&R.l.week.lessons.every(x=>S.done[x.id])&&R.l.boss;
+ P.innerHTML=`<div class="pbody" style="padding-top:calc(40px + env(safe-area-inset-top))"><div class="center"><div class="big">${weekDone?'🛂':acc>=90?'🏝️':acc>=70?'🐚':'🌊'}</div><h1 style="font-size:26px;margin:14px 0 6px">${weekDone?'Новый штамп в паспорте!':R.practice?'Практика пройдена!':'Урок пройден!'}</h1><p class="muted" style="margin:0">${esc(R.l.title)}</p></div>
+ <div class="stats"><div class="stat"><b>🔥${st}</b><span>серия</span></div><div class="stat"><b>${acc}%</b><span>точность</span></div><div class="stat"><b>+${gain}</b><span>ракушек</span></div></div>
+ ${!R.practice&&R.l.items?(()=>{const n=R.l.items.filter(i=>i.t==='intro').reduce((a,i)=>a+i.cards.length,0);return n?`<div class="card center" style="margin-bottom:14px">📒 +${n} ${plural(n,'фраза','фразы','фраз')} в «Мои слова» — тренируй их в играх</div>`:''})():''}${goalHit?'<div class="card center" style="margin-bottom:14px"><b>🎯 Цель дня выполнена!</b><br><span class="small muted">Хочешь ещё — следующий урок уже открыт.</span></div>':''}${froze?`<div class="card center" style="margin-bottom:14px">${froze}</div>`:''}
+ ${R.practice?'':`<p style="font-weight:800;margin:6px 0 4px">Как тебе урок?</p><div class="rate">${[['😍','Супер'],['🙂','Норм'],['😵','Сложно'],['😴','Скучно']].map(([e,t])=>`<button data-r="${e} ${t}"><span>${e}</span>${t}</button>`).join('')}</div><textarea id="rc" rows="2" placeholder="Комментарий для Луны (по желанию)"></textarea>`}</div>
+ <div class="pfoot"><button class="btn coral" id="fin">Продолжить</button></div>`;
+ confetti();let rate=(S.ratings[R.l.id]||{}).r||'';
+ P.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{rate=e.dataset.r;P.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x===e));});
+ P.querySelector('#fin').onclick=()=>{if(!R.practice){const c=(P.querySelector('#rc')||{}).value||'';if(rate||c.trim()){S.ratings[R.l.id]={r:rate,c:c.trim()};save();}}render.scrolled=0;close();};}
+function confetti(){const c=document.createElement('div');c.className='confetti';const em=['🐚','🌴','⭐','🫧','🐠','☀️'];for(let i=0;i<22;i++){const e=document.createElement('i');e.textContent=em[i%em.length];e.style.left=Math.random()*100+'%';e.style.animationDelay=Math.random()*.8+'s';c.append(e);}document.body.append(c);setTimeout(()=>c.remove(),3400);}
+
+// ═════════ words: bank, SRS and games
+const IVL=[0,1,3,7,14,30];
+function allWords(){const out=[];
+ LESSONS.forEach(l=>{if(!S.done[l.id])return;l.items.forEach(it=>{if(it.t!=='intro')return;it.cards.forEach((c,k)=>out.push({id:'c:'+it.id+':'+k,en:c[0],ru:c[1],note:c[2]||'',src:l.title,own:false}));});});
+ S.mine.forEach(w=>out.push(Object.assign({own:true,src:'Моё слово'},w)));return out;}
+const wp=id=>S.words[id]||{box:0,due:'',r:0,w:0};
+const isDue=w=>{const p=wp(w.id);return !p.due||p.due<=dkey();};
+function wMark(id,ok,soft){const p=Object.assign({},wp(id));ok?p.r++:p.w++;if(soft){if(!ok){p.box=Math.max(0,p.box-1);p.due=dkey();}}else if(ok){p.box=Math.min(5,p.box+1);p.due=addDays(dkey(),IVL[p.box]);}else{p.box=p.box>0?1:0;p.due=dkey();}S.words[id]=p;}
+const lvl=b=>'●'.repeat(b)+'○'.repeat(5-b);
+let wf='all',wq='';
+function wordsTab(){const W=allWords();const learned=W.filter(w=>wp(w.id).box>=4).length;const due=W.filter(isDue).length;
+ const list=W.filter(w=>(wf==='all'||(wf==='mine'?w.own:wf==='hard'?(wp(w.id).w>wp(w.id).r):!w.own))&&(!wq||(w.en+' '+w.ru).toLowerCase().includes(wq.toLowerCase())));
+ const games=[['cards','🃏','Карточки',`к повторению: ${due}`],['blitz','⚡','Блиц 60 сек',`рекорд: ${S.rec.blitz||0}`],['pairs','🔗','Пары на время',`рекорд: ${S.rec.pairs||0}`],['write','✍️','Напиши слово','10 слов по-английски']];
+ return topbar()+`<div class="page"><h1 style="font-size:24px;margin:10px 0 6px">Мои слова 📒</h1><p class="muted small" style="margin:0">Сюда попадают фразы из каждого пройденного урока — и слова, которые ты добавишь сама.</p>
+ <div class="stats"><div class="stat"><b>${W.length}</b><span>всего</span></div><div class="stat"><b>${learned}</b><span>выучено</span></div><div class="stat"><b>${due}</b><span>на сегодня</span></div></div>
+ <div class="games">${games.map(g=>`<button class="game" data-game="${g[0]}"${W.length<(g[0]==='pairs'?5:4)?' disabled':''}><span>${g[1]}</span><b>${g[2]}</b><small>${g[3]}</small></button>`).join('')}</div>
+ ${W.length<4?'<p class="muted small center">Игры откроются, когда в копилке будет хотя бы 4–5 слов.</p>':''}
+ <button class="btn coral" id="addw" style="margin:16px 0">＋ Добавить своё слово</button>
+ <input type="text" id="wq" placeholder="Поиск…" value="${esc(wq)}" autocomplete="off">
+ <div class="chips">${[['all','Все'],['lesson','Из уроков'],['mine','Мои'],['hard','Трудные']].map(([k,t])=>`<button class="chipb ${wf===k?'on':''}" data-wf="${k}">${t}</button>`).join('')}</div>
+ <div class="list">${list.length?list.map(w=>{const p=wp(w.id);return `<button class="item word" data-w="${esc(w.id)}"><div><b>${esc(w.en)}</b><small>${esc(w.ru)}</small></div><span class="lv" title="Уровень ${p.box} из 5">${lvl(p.box)}</span></button>`;}).join(''):'<div class="card center muted">Пока пусто 🌱</div>'}</div></div>`+tabs();}
+function bindWords(){const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f;};
+ on('addw',()=>wordSheet());
+ const q=document.getElementById('wq');if(q){q.oninput=()=>{wq=q.value;const pos=q.selectionStart;render();const n=document.getElementById('wq');n.focus();n.setSelectionRange(pos,pos);};}
+ app.querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{wf=b.dataset.wf;render();});
+ app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=allWords().find(x=>x.id===b.dataset.w);if(w)w.own?wordSheet(w):wordInfo(w);});
+ app.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>GAMES[b.dataset.game]());}
+function wordInfo(w){const p=wp(w.id);sheet(`<h3>${esc(w.en)}</h3><p style="font-size:18px;margin:4px 0">${esc(w.ru)}</p>${w.note?`<p class="muted small">${esc(w.note)}</p>`:''}<p class="small muted">Из урока «${esc(w.src)}» · уровень ${lvl(p.box)} · верно ${p.r}, ошибок ${p.w}</p><button class="btn" data-close>Закрыть</button>`);}
+function wordSheet(w){const ed=!!w;sheet(`<h3>${ed?'Изменить слово':'＋ Новое слово'}</h3><p class="small" style="margin:12px 0 6px"><b>По-английски</b></p><input type="text" id="we" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="например: a sunbed" value="${ed?esc(w.en):''}"><p class="small" style="margin:14px 0 6px"><b>Перевод</b></p><input type="text" id="wr" placeholder="например: лежак" value="${ed?esc(w.ru):''}"><p class="small" style="margin:14px 0 6px"><b>Пример или заметка</b> <span class="muted">(по желанию)</span></p><input type="text" id="wn" placeholder="Are these sunbeds free?" value="${ed?esc(w.note||''):''}"><div style="height:16px"></div><button class="btn" id="ws">${ed?'Сохранить':'Добавить в копилку'}</button>${ed?'<div style="height:10px"></div><button class="btn ghost" id="wd">Удалить слово</button>':''}`,m=>{
+ m.querySelector('#we').focus();
+ m.querySelector('#ws').onclick=()=>{const en=m.querySelector('#we').value.trim(),ru=m.querySelector('#wr').value.trim(),note=m.querySelector('#wn').value.trim();
+  if(!en||!ru){toast('Заполни слово и перевод');return;}
+  if(!ed&&allWords().some(x=>norm(x.en)===norm(en))){toast('Такое слово уже есть в копилке');return;}
+  if(ed){Object.assign(S.mine.find(x=>x.id===w.id),{en,ru,note});}else{S.mine.unshift({id:'u:'+Date.now(),en,ru,note,added:dkey()});}
+  save();m.remove();render();toast(ed?'Сохранено ✓':'Слово в копилке 📒');};
+ const d=m.querySelector('#wd');if(d)d.onclick=()=>{d.outerHTML='<div class="row"><button class="btn ghost" data-close>Отмена</button><button class="btn bad" id="wdy">Да, удалить</button></div>';m.querySelector('#wdy').onclick=()=>{S.mine=S.mine.filter(x=>x.id!==w.id);delete S.words[w.id];save();m.remove();render();toast('Удалено');};};});}
+
+// ── game shell
+let G=null;
+function gOpen(title){P=document.createElement('div');P.className='player';document.body.append(P);document.body.style.overflow='hidden';G={title,t0:Date.now()};}
+function gClose(){clearInterval(G&&G.tm);P&&P.remove();P=null;G=null;document.body.style.overflow='';render();}
+function gTop(pct,extra=''){return `<div class="ptop"><button class="x" aria-label="Выйти" id="gx">✕</button><div class="bar"><i style="width:${pct}%"></i></div>${extra}</div>`;}
+function gBindX(){P.querySelector('#gx').onclick=gClose;}
+function gEnd(emoji,title,lines,shells,recKey,score,extra=''){const k=dkey();S.days[k]=(S.days[k]||0)+1;S.time+=Math.round((Date.now()-G.t0)/1000);S.shells+=shells;let rec='';
+ if(recKey&&score>(S.rec[recKey]||0)){S.rec[recKey]=score;rec='<div class="card center" style="margin-bottom:12px"><b>🏆 Новый рекорд!</b></div>';}
+ const st=streak();if(st>S.best)S.best=st;save();clearInterval(G.tm);
+ P.innerHTML=`<div class="pbody" style="padding-top:calc(40px + env(safe-area-inset-top))"><div class="center"><div class="big">${emoji}</div><h1 style="font-size:26px;margin:14px 0 6px">${title}</h1></div><div class="stats"><div class="stat"><b>🔥${st}</b><span>серия</span></div><div class="stat"><b>${lines[0]}</b><span>${lines[1]}</span></div><div class="stat"><b>+${shells}</b><span>ракушек</span></div></div>${rec}${extra}</div><div class="pfoot"><div class="row"><button class="btn ghost" id="again">Ещё раз</button><button class="btn coral" id="gdone">Готово</button></div></div>`;
+ confetti();P.querySelector('#gdone').onclick=gClose;P.querySelector('#again').onclick=()=>{const t=G.title;P.remove();P=null;document.body.style.overflow='';GAMES[t]();};}
+const mistakesHTML=ms=>ms.length?`<p style="font-weight:800;margin:8px 0">Повтори эти:</p><div class="list">${ms.map(w=>`<div class="item"><div><b>${esc(w.en)}</b><small>${esc(w.ru)}</small></div></div>`).join('')}</div>`:'';
+function dueSet(n){const W=allWords();let d=shuffle(W.filter(isDue)).sort((a,b)=>wp(a.id).box-wp(b.id).box);if(d.length<n)d=d.concat(shuffle(W.filter(w=>!d.includes(w))).sort((a,b)=>(wp(b.id).w-wp(b.id).r)-(wp(a.id).w-wp(a.id).r)));return d.slice(0,n);}
+
+const GAMES={
+ cards(){const set=dueSet(12);if(!set.length)return;gOpen('cards');G.title='cards';let i=0,known=0;const miss=[];
+  const draw=()=>{const w=set[i];if(!w){wordsAfter();return gEnd('🃏','Карточки пройдены!',[known+'/'+set.length,'знаешь'],5,null,0,mistakesHTML(miss));}
+   const flipRu=Math.random()<.35;const front=flipRu?w.ru:w.en,back=flipRu?w.en:w.ru;
+   P.innerHTML=gTop(i/set.length*100)+`<div class="pbody"><div class="kind">🃏 КАРТОЧКИ · ${i+1} из ${set.length}</div><button class="flash" id="fc"><span class="fl-f">${esc(front)}</span><span class="fl-b" hidden>${esc(back)}${w.note?`<small>${esc(w.note)}</small>`:''}</span><em>нажми, чтобы перевернуть</em></button><p class="center small muted">Уровень слова: ${lvl(wp(w.id).box)}</p></div><div class="pfoot" id="pf"><button class="btn" id="flip">Показать ответ</button></div>`;gBindX();
+   const show=()=>{P.querySelector('.fl-f').classList.add('dim');P.querySelector('.fl-b').hidden=false;P.querySelector('#fc em').remove();P.querySelector('#fc').onclick=null;
+    P.querySelector('#pf').innerHTML='<div class="row"><button class="btn bad" id="no">Ещё учу</button><button class="btn ok" id="yes">Знаю ✓</button></div>';
+    P.querySelector('#no').onclick=()=>{wMark(w.id,false);miss.push(w);i++;draw();};P.querySelector('#yes').onclick=()=>{wMark(w.id,true);known++;i++;draw();};};
+   P.querySelector('#fc').onclick=show;P.querySelector('#flip').onclick=show;};
+  const wordsAfter=()=>{G.miss=miss;};draw();},
+ blitz(){const W=allWords();gOpen('blitz');G.title='blitz';let score=0,combo=0,left=60,best=0;const miss=[];let cur=null;
+  const nextQ=()=>{const w=W[Math.floor(Math.random()*W.length)];const truth=Math.random()<.5;let ru=w.ru;if(!truth){const o=shuffle(W.filter(x=>x.id!==w.id))[0];ru=o.ru;}cur={w,ru,truth:ru===w.ru};
+   P.querySelector('#bq').innerHTML=`<div class="bz-en">${esc(w.en)}</div><div class="bz-eq">=</div><div class="bz-ru">${esc(ru)}</div>`;};
+  P.innerHTML=gTop(100,'<b class="timer" id="tm">60</b>')+`<div class="pbody"><div class="kind">⚡ БЛИЦ · верно или нет?</div><div class="bz-score"><b id="sc">0</b><span id="cb"></span></div><div class="bz" id="bq"></div></div><div class="pfoot"><div class="row"><button class="btn bad bigbtn" id="nf">✗ Неверно</button><button class="btn ok bigbtn" id="yt">✓ Верно</button></div></div>`;gBindX();
+  const ans=v=>{if(left<=0)return;const ok=v===cur.truth;const q=P.querySelector('#bq');
+   if(ok){combo++;score+=10*Math.min(5,1+Math.floor(combo/3));wMark(cur.w.id,true,true);q.classList.add('flash-ok');}else{combo=0;wMark(cur.w.id,false,true);if(!miss.includes(cur.w))miss.push(cur.w);q.classList.add('shake','flash-bad');}
+   best=Math.max(best,combo);P.querySelector('#sc').textContent=score;P.querySelector('#cb').textContent=combo>=3?`комбо ×${Math.min(5,1+Math.floor(combo/3))} 🔥`:'';
+   setTimeout(()=>{q.classList.remove('shake','flash-ok','flash-bad');if(left>0)nextQ();},ok?160:380);};
+  P.querySelector('#yt').onclick=()=>ans(true);P.querySelector('#nf').onclick=()=>ans(false);nextQ();
+  G.tm=setInterval(()=>{left--;const t=P&&P.querySelector('#tm');if(t)t.textContent=left;const bar=P&&P.querySelector('.bar i');if(bar)bar.style.width=(left/60*100)+'%';if(left<=0){gEnd('⚡','Время вышло!',[score,'очков'],Math.min(15,Math.round(score/30)+2),'blitz',score,mistakesHTML(miss.slice(0,8)));}},1000);},
+ pairs(){const W=allWords();gOpen('pairs');G.title='pairs';let score=0,left=75,a=null,c=null;const miss=[];let round=[];
+  P.innerHTML=gTop(100,'<b class="timer" id="tm">75</b>')+`<div class="pbody"><div class="kind">🔗 ПАРЫ НА ВРЕМЯ</div><div class="bz-score"><b id="sc">0</b><span>пар найдено</span></div><div class="match" id="mg"></div></div>`;gBindX();
+  const deal=()=>{round=shuffle(W).slice(0,5);const L=shuffle(round),Rr=shuffle(round);let n=round.length;
+   P.querySelector('#mg').innerHTML=`<div class="col">${L.map(w=>`<button class="m" data-l="${esc(w.id)}">${esc(w.en)}</button>`).join('')}</div><div class="col">${Rr.map(w=>`<button class="m" data-r="${esc(w.id)}">${esc(w.ru)}</button>`).join('')}</div>`;
+   const tryM=()=>{if(!a||!c)return;const el=P.querySelector(`[data-l="${CSS.escape(a)}"]`),er=P.querySelector(`[data-r="${CSS.escape(c)}"]`);
+    if(a===c){el.className=er.className='m done';el.disabled=er.disabled=true;score++;wMark(a,true,true);P.querySelector('#sc').textContent=score;n--;if(!n)setTimeout(deal,250);}
+    else{const w=W.find(x=>x.id===a);if(w&&!miss.includes(w))miss.push(w);wMark(a,false,true);[el,er].forEach(e=>{e.classList.remove('sel');e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),400);});}a=c=null;};
+   P.querySelectorAll('[data-l]').forEach(e=>e.onclick=()=>{a=e.dataset.l;P.querySelectorAll('[data-l]').forEach(x=>x.classList.toggle('sel',x===e));tryM();});
+   P.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{c=e.dataset.r;P.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('sel',x===e));tryM();});};
+  deal();
+  G.tm=setInterval(()=>{left--;const t=P&&P.querySelector('#tm');if(t)t.textContent=left;const bar=P&&P.querySelector('.bar i');if(bar)bar.style.width=(left/75*100)+'%';if(left<=0){gEnd('🔗','Время вышло!',[score,'пар'],Math.min(15,score+2),'pairs',score,mistakesHTML(miss.slice(0,8)));}},1000);},
+ write(){const W=allWords();let set=dueSet(30).filter(w=>w.en.split(' ').length<=5).slice(0,10);if(set.length<4)set=dueSet(10);gOpen('write');G.title='write';let i=0,ok=0;const miss=[];
+  const draw=()=>{const w=set[i];if(!w)return gEnd('✍️','Готово!',[ok+'/'+set.length,'верно'],5,null,0,mistakesHTML(miss));
+   P.innerHTML=gTop(i/set.length*100)+`<div class="pbody"><div class="kind">✍️ НАПИШИ ПО-АНГЛИЙСКИ · ${i+1} из ${set.length}</div><div class="ru">${esc(w.ru)}</div>${w.note&&!w.own?`<p class="small muted">Подсказка: ${esc(w.note)}</p>`:''}<textarea id="ta" rows="2" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Пиши здесь…"></textarea><p class="small muted">Первая буква: <b>${esc(w.en[0])}</b>…</p></div><div class="pfoot" id="pf"><div class="row"><button class="btn ghost" id="sk">Не помню</button><button class="btn" id="ck" disabled>Проверить</button></div></div>`;gBindX();
+   const ta=P.querySelector('#ta');ta.focus();ta.oninput=()=>P.querySelector('#ck').disabled=!ta.value.trim();
+   const res=r=>{const f=P.querySelector('#pf');const good=r!=='bad';wMark(w.id,good);good?ok++:miss.push(w);f.className='pfoot '+(good?'ok':'bad');f.innerHTML=`<div class="fb"><b>${good?(r==='typo'?'Почти! Опечатка 👌':'Верно! 🌴'):'Запомни 🙈'}</b>${r!=='ok'?`<p>Правильно: <b>${esc(w.en)}</b></p>`:''}</div><button class="btn ${good?'ok':'bad'}" id="nx">Дальше</button>`;f.querySelector('#nx').onclick=()=>{i++;draw();};};
+   P.querySelector('#ck').onclick=()=>res(grade(ta.value,[w.en]));P.querySelector('#sk').onclick=()=>res('bad');};draw();}
+};
+
+// ═════════ onboarding
+function onboarding(){let s=0;const pages=[
+ ()=>`<div class="center" style="padding-top:30px"><div class="big">🎂</div><div style="font-family:Caveat,"Snell Roundhand","Segoe Script",cursive;font-size:34px;color:#0b5c66;margin-top:14px">С днём рождения, мамочка!</div><h1 style="font-size:28px;margin:10px 0 14px">Это твой личный курс английского ✈️</h1><p>Не как в Duolingo со странными фразами про медведей — а только про тебя: Турция, круизы, аптеки за границей, спа. И Женя, который учится заказывать пиво вежливо 🍺</p><p class="muted">Каждый месяц Луна будет обновлять курс по твоим отзывам.</p></div>`,
+ ()=>`<div style="padding-top:24px"><h1 style="font-size:24px;margin-bottom:14px">Как это работает</h1><div class="list"><div class="item"><span>⏱️</span><div><b>Уроки по 5 минут</b><small>Можно остановиться в любой момент. Хочется больше — следующий урок уже ждёт.</small></div></div><div class="item"><span>🔥</span><div><b>Серия дней</b><small>Один урок в день — и серия растёт. За 7 дней подряд — заморозка ❄️ на случай пропуска.</small></div></div><div class="item"><span>📺</span><div><b>Настоящие видео</b><small>Тревел-блогеры из YouTube: смотрим короткие кусочки и разбираем фразы.</small></div></div><div class="item"><span>🎙️</span><div><b>Голосовые Луне</b><small>Иногда — задание записать голосовое в Telegram.</small></div></div><div class="item"><span>🛂</span><div><b>Паспорт</b><small>За каждую неделю — штамп. Там же кнопка «Отправить отчёт Луне».</small></div></div></div></div>`,
+ ()=>`<div style="padding-top:24px">${installHTML()}</div>`,
+ ()=>`<div style="padding-top:24px"><h1 style="font-size:24px;margin-bottom:8px">Цель на день</h1><p class="muted">Сколько уроков в день — комфортно? Это можно поменять в настройках.</p><div class="list" style="margin-top:14px">${[[1,'Спокойно','≈ 5 минут'],[2,'Активно','≈ 10 минут'],[3,'Интенсив','≈ 15 минут']].map(([n,t,d])=>`<button class="item" data-g="${n}" style="${S.goal===n?'outline:3px solid #13a3ad':''}"><span>${['🌴','🏄‍♀️','🚀'][n-1]}</span><div><b>${n} ${plural(n,'урок','урока','уроков')} · ${t}</b><small>${d}</small></div></button>`).join('')}</div></div>`];
+ const draw=()=>{app.innerHTML=`<div class="page" style="min-height:100vh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)"><div style="flex:1">${pages[s]()}</div><div style="display:flex;gap:6px;justify-content:center;margin:18px 0">${pages.map((_,j)=>`<i style="width:${j===s?22:8}px;height:8px;border-radius:9px;background:${j===s?'#13a3ad':'#cfe3e1'}"></i>`).join('')}</div><button class="btn ${s===pages.length-1?'coral':''}" id="nx">${s===pages.length-1?'Поехали! 🛫':'Дальше'}</button></div>`;
+  app.querySelectorAll('[data-g]').forEach(e=>e.onclick=()=>{S.goal=+e.dataset.g;draw();});
+  app.querySelector('#nx').onclick=()=>{if(s<pages.length-1){s++;draw();scrollTo(0,0);}else{S.onboarded=true;save();render();}};};
+ draw();}
+
+S.lastSeen=dkey();save();
+S.onboarded?render():onboarding();
+window.__cur=()=>R&&R.q[R.i]?R.q[R.i].it:null;
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');}catch(e){}
+}
+</script>
+</body>
+</html>
